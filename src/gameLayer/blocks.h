@@ -1,7 +1,7 @@
 #pragma once
 #include <cstdint>
 
-struct Block
+struct ForegroundBlock
 {
 
 	enum
@@ -67,5 +67,58 @@ struct Block
 	};
 
 	std::uint16_t type = 0;
+	std::uint8_t forCol = 0;
+	std::uint8_t forRow = 0;
+};
 
+struct BackgroundBlock
+{
+	enum 
+	{
+		air = 0,
+		dirt = 54,
+		stone,
+		woodPlank,
+		sand,
+		bricks,
+		glass,
+		copperBricks,
+		ironBricks,
+		goldBricks,
+		snow,
+		sandStone,
+		boneBricks,
+		rubyBlock,
+		glyphs,
+		blueRubyBlock,
+		iceBlock,
+		boneBlock,
+
+		BACKGROUND_BLOCKS_COUNT,
+
+
+
+	};
+
+	std::uint16_t backgroundType = 0;
+	std::uint8_t backCol = 0;
+	std::uint8_t backRow = 0;
+};
+
+struct Tree
+{
+	enum
+	{
+		log = 0,
+		logLeavesLR,
+		logLeavesR,
+		logLeavesL,
+		trunk,
+		logLeaves,
+		logBroke,
+		trunkBroke
+
+	};
+	std::uint8_t treeCol = 0;
+	std::uint8_t treeRow = 0;
 };

@@ -83,6 +83,20 @@ endif()
 target_include_directories("${CMAKE_PROJECT_NAME}" PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src/gameLayer")
 target_include_directories("${CMAKE_PROJECT_NAME}" PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src/platform")
 
+# addition for compiling FastNoise library
+file(GLOB_RECURSE FASTNOISESIMD_SOURCES CONFIGURE_DEPENDS
+	"${CMAKE_CURRENT_SOURCE_DIR}/thirdparty/FastNoiseSIMD/*.cpp"
+)
+
+target_sources("${CMAKE_PROJECT_NAME}" PRIVATE
+	${MY_SOURCES}
+	${FASTNOISESIMD_SOURCES}
+)
+
+target_include_directories("${CMAKE_PROJECT_NAME}" PRIVATE
+	"${CMAKE_CURRENT_SOURCE_DIR}/thirdparty/FastNoiseSIMD"
+)
+
 # Link raylib library statically, here we would add other libraries
 target_link_libraries("${CMAKE_PROJECT_NAME}" PRIVATE raylib_static imgui rlImgui)
 
