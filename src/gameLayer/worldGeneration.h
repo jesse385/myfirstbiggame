@@ -12,6 +12,8 @@ struct GameData
 	Camera2D camera;
 	float cameraSpeed = 7.0f;
 
+	int creativeSelectedBlock = ForegroundBlock::dirt;
+
 };
 
 inline GameData gameData;

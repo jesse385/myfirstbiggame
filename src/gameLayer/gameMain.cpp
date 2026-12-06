@@ -54,6 +54,10 @@ bool updateGame()
 	int blockX = (int)floor(worldPos.x);
 	int blockY = (int)floor(worldPos.y);
 
+	if (gameData.creativeSelectedBlock < 0) { gameData.creativeSelectedBlock = 0; }
+	if (gameData.creativeSelectedBlock >= ForegroundBlock::BLOCKS_COUNT) { gameData.creativeSelectedBlock = ForegroundBlock::BLOCKS_COUNT - 1; }
+
+
 	if (!showImgui)
 	{
 		if (IsMouseButtonDown(MOUSE_BUTTON_LEFT))
@@ -69,7 +73,7 @@ bool updateGame()
 			auto b = gameData.foregroundMap.getBlockSafe(blockX, blockY);
 			if (b)
 			{
-				b->type = ForegroundBlock::gold;
+				b->type = gameData.creativeSelectedBlock;
 			}
 		}
 	}
@@ -174,8 +178,35 @@ bool updateGame()
 			gameData.camera.zoom = 40.0f;
 			gameData.cameraSpeed = 7.0f;
 		}
+
+		ImGui::Separator();
+
+		for (int i = 0; i < ForegroundBlock::BLOCKS_COUNT; i++)
+		{
+			auto atlas = getTextureAtlas(i, 0, 32, 32);
+			atlas.x /= assetManager.textures.width;
+			atlas.width /= assetManager.textures.width;
+			atlas.y /= assetManager.textures.height;
+			atlas.height /= assetManager.textures.height;
+
+			ImGui::PushID(i);
+
+			ImTextureID tex = (ImTextureID)(intptr_t)assetManager.textures.id;
+			if (ImGui::ImageButton(
+				tex, { 35,35 }, { atlas.x,atlas.y },
+				{ atlas.x + atlas.width, atlas.y + atlas.height }))
+			{
+				gameData.creativeSelectedBlock = i;
+			}
+
+			ImGui::PopID();
+
+			if (i % 10 != 0)
+			{
+				ImGui::SameLine();
+			}
+		}
 		ImGui::End();
-		rlImGuiEnd();
 	}
 
 	return true;
