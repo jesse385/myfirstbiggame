@@ -133,19 +133,19 @@ void GenerateWorld(int width, int height, int seed)
 		int dirtHeight = dirtOffsetStart + (dirtOffsetEnd - dirtOffsetStart) * dirtNoise[x];
 		dirtHeight = stoneHeight - dirtHeight;
 
-		int dirtType = ForegroundBlock::dirt;
-		int backDirtType = BackgroundBlock::dirt;
-		int grassType = ForegroundBlock::grassBlock;
-		int stoneType = ForegroundBlock::stone;
-		int backStoneType = BackgroundBlock::stone;
+		int dirtType = Block::dirt;
+		int backDirtType = Block::dirtBack;
+		int grassType = Block::grassBlock;
+		int stoneType = Block::stone;
+		int backStoneType = Block::stoneBack;
 
 		if (inDesert)
 		{
-			dirtType = ForegroundBlock::sand;
-			grassType = ForegroundBlock::sand;
-			stoneType = ForegroundBlock::sandStone;
-			backDirtType = BackgroundBlock::sand;
-			backStoneType = BackgroundBlock::sandStone;
+			dirtType = Block::sand;
+			grassType = Block::sand;
+			stoneType = Block::sandStone;
+			backDirtType = Block::sandBack;
+			backStoneType = Block::sandStoneBack;
 
 		}
 		
@@ -157,8 +157,8 @@ void GenerateWorld(int width, int height, int seed)
 			auto& wall = gameData.backgroundMap.getBlocUnsafe(x, y);
 			if (y < dirtHeight)
 			{
-				block.type = ForegroundBlock::air;
-				wall.backgroundType = BackgroundBlock::air;
+				block.type = Block::air;
+				wall.type = Block::air;
 			}
 			else if (y == dirtHeight)
 			{
@@ -166,31 +166,31 @@ void GenerateWorld(int width, int height, int seed)
 				{
 
 					block.type = stoneType;
-					wall.backgroundType = backStoneType;
-					wall.backCol = wall.backgroundType;
-					wall.backRow = GetRandomValue(0, 3);
+					wall.type = backStoneType;
+					wall.Col = wall.type;
+					wall.Row = GetRandomValue(0, 3);
 				}
 				else
 				{
 					block.type = grassType;
-					wall.backgroundType = backDirtType;
-					wall.backCol = wall.backgroundType;
-					wall.backRow = GetRandomValue(0, 3);
+					wall.type = backDirtType;
+					wall.Col = wall.type;
+					wall.Row = GetRandomValue(0, 3);
 				}
 			}
 			else if (y > stoneHeight)
 			{
 				block.type = stoneType;
-				wall.backgroundType = backStoneType;
-				wall.backCol = wall.backgroundType;
-				wall.backRow = GetRandomValue(0, 3);
+				wall.type = backStoneType;
+				wall.Col = wall.type;
+				wall.Row = GetRandomValue(0, 3);
 			}
 			else
 			{
 				block.type = dirtType;
-				wall.backgroundType = backDirtType;
-				wall.backCol = wall.backgroundType;
-				wall.backRow = GetRandomValue(0, 3);
+				wall.type = backDirtType;
+				wall.Col = wall.type;
+				wall.Row = GetRandomValue(0, 3);
 			}
 			if (inDesert)
 			{
@@ -209,17 +209,17 @@ void GenerateWorld(int width, int height, int seed)
 				//apply stone if below 
 				if (y > triangleStoneY)
 				{
-					block.type = ForegroundBlock::stone;
-					wall.backgroundType = BackgroundBlock::stone;
-					wall.backCol = wall.backgroundType;
-					wall.backRow = GetRandomValue(0, 3);
+					block.type = Block::stone;
+					wall.type = Block::stoneBack;
+					wall.Col = wall.type;
+					wall.Row = GetRandomValue(0, 3);
 				}
 
 			}
 
 			if (getCaveNoise(x, y) < 0.30)
 			{
-				block.type = ForegroundBlock::air;
+				block.type = Block::air;
 			}
 		}
 
@@ -256,7 +256,7 @@ void GenerateWorld(int width, int height, int seed)
 						auto block = gameData.foregroundMap.getBlockSafe(digX, digY);
 						if (block)
 						{
-							block->type = ForegroundBlock::air;
+							block->type = Block::air;
 						}
 					}
 
@@ -302,10 +302,10 @@ void GenerateWorld(int width, int height, int seed)
 		for (int x = 0; x < width; x++)
 		{
 			auto* b = gameData.foregroundMap.getBlockSafe(x, y);
-			if (b && b->type == ForegroundBlock::grassBlock)
+			if (b && b->type == Block::grassBlock)
 			{
 				auto* above = gameData.foregroundMap.getBlockSafe(x, y - 1);
-				if (above && above->type == ForegroundBlock::air)
+				if (above && above->type == Block::air)
 				{
 					if (GetRandomValue(1, 100) <= 10)
 					{
@@ -317,7 +317,7 @@ void GenerateWorld(int width, int height, int seed)
 							auto* treeVariation = gameData.treeMap.getBlockSafe(x, targetY);
 							if (!treeBlock || !treeVariation)continue;
 
-							treeBlock->type = ForegroundBlock::woodLog;
+							treeBlock->type = Block::woodLog;
 							std::uint8_t row = static_cast<std::uint8_t>(GetRandomValue(0, 3));
 							if (h == 0) { treeVariation->treeCol = Tree::trunk; treeVariation->treeRow = row; }
 							else if (h > 0 && h < treeHeight - 2) { treeVariation->treeCol = Tree::log; treeVariation->treeRow = row; }
@@ -335,9 +335,9 @@ void GenerateWorld(int width, int height, int seed)
 								int leafX = x + leafOffsetX;
 								int leafY = topY + leafOffsetY;
 								auto* leafBlock = gameData.foregroundMap.getBlockSafe(leafX, leafY);
-								if (leafBlock && leafBlock->type == ForegroundBlock::air)
+								if (leafBlock && leafBlock->type == Block::air)
 								{
-									leafBlock->type = ForegroundBlock::leaves;
+									leafBlock->type = Block::leaves;
 								}
 							}
 						}
@@ -472,38 +472,38 @@ void GenerateWorld(int width, int height, int seed)
 			auto& wall = gameData.backgroundMap.getBlocUnsafe(x, y);
 			if (y < surfaceY)
 			{
-				block.type = ForegroundBlock::air;
-				wall.backgroundType = BackgroundBlock::air;
+				block.type = Block::air;
+				wall.backgroundType = Block::air;
 			}
 			else if (y == surfaceY)
 			{
 				if (stoneHeight <= dirtHeight)
 				{
 
-					block.type = ForegroundBlock::stone;
-					wall.backgroundType = BackgroundBlock::stone;
+					block.type = Block::stone;
+					wall.backgroundType = Block::stone;
 					wall.backCol = wall.backgroundType;
 					wall.backRow = GetRandomValue(0, 3);
 				}
 				else
 				{
-					block.type = ForegroundBlock::grassBlock;
-					wall.backgroundType = BackgroundBlock::dirt;
+					block.type = Block::grassBlock;
+					wall.backgroundType = Block::dirt;
 					wall.backCol = wall.backgroundType;
 					wall.backRow = GetRandomValue(0, 3);
 				}
 			}
 			else if (y > stoneHeight)
 			{
-				block.type = ForegroundBlock::stone;
-				wall.backgroundType = BackgroundBlock::stone;
+				block.type = Block::stone;
+				wall.backgroundType = Block::stone;
 				wall.backCol = wall.backgroundType;
 				wall.backRow = GetRandomValue(0, 3);
 			}
 			else 
 			{
-				block.type = ForegroundBlock::dirt;
-				wall.backgroundType = BackgroundBlock::dirt;
+				block.type = Block::dirt;
+				wall.backgroundType = Block::dirt;
 				wall.backCol = wall.backgroundType;
 				wall.backRow = GetRandomValue(0, 3);
 			}

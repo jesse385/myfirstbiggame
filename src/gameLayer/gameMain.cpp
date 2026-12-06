@@ -55,7 +55,7 @@ bool updateGame()
 	int blockY = (int)floor(worldPos.y);
 
 	if (gameData.creativeSelectedBlock < 0) { gameData.creativeSelectedBlock = 0; }
-	if (gameData.creativeSelectedBlock >= ForegroundBlock::BLOCKS_COUNT) { gameData.creativeSelectedBlock = ForegroundBlock::BLOCKS_COUNT - 1; }
+	if (gameData.creativeSelectedBlock >= Block::BLOCKS_COUNT) { gameData.creativeSelectedBlock = Block::BLOCKS_COUNT - 1; }
 
 
 	if (!showImgui)
@@ -96,13 +96,13 @@ bool updateGame()
 		for (int x = minX; x < maxX; x++)
 		{
 			auto& b = gameData.backgroundMap.getBlocUnsafe(x, y);
-			if (b.backgroundType == BackgroundBlock::air) { continue; }
+			if (b.type == Block::air) { continue; }
 			float size = 1;
-			Rectangle src = getTextureAtlas(b.backgroundType, b.backRow, 32, 32);
+			Rectangle src = getTextureAtlas(b.type, b.Row, 32, 32);
 			Rectangle dst = { static_cast<float>(x) * size, static_cast<float>(y) * size, size, size };
 
 			DrawTexturePro(
-				assetManager.backgroundTextures,
+				assetManager.textures,
 				src,	//source
 				dst,	//dest
 				{ 0,0 },	//origin (top left corner
@@ -118,14 +118,14 @@ bool updateGame()
 		{
 			auto& b = gameData.foregroundMap.getBlocUnsafe(x, y);
 
-			if (b.type == ForegroundBlock::air) { continue; }
+			if (b.type == Block::air) { continue; }
 			
 			float size = 1;			//want to draw blocks at a unit of 1 to simplify math
 			
 			Rectangle src = getTextureAtlas(b.type, 0, 32, 32);
 			Rectangle dst = { static_cast<float>(x) * size, static_cast<float>(y) * size, size, size };
 				
-			if (b.type == ForegroundBlock::woodLog)
+			if (b.type == Block::woodLog)
 			{
 				auto* treeTile = gameData.treeMap.getBlockSafe(x, y);
 				int col = treeTile ? treeTile->treeCol : Tree::log;
@@ -181,7 +181,7 @@ bool updateGame()
 
 		ImGui::Separator();
 
-		for (int i = 0; i < ForegroundBlock::BLOCKS_COUNT; i++)
+		for (int i = 0; i < Block::BLOCKS_COUNT; i++)
 		{
 			auto atlas = getTextureAtlas(i, 0, 32, 32);
 			atlas.x /= assetManager.textures.width;

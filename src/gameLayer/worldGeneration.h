@@ -6,13 +6,13 @@
 
 struct GameData
 {
-	GameMap<ForegroundBlock> foregroundMap;
-	GameMap<BackgroundBlock> backgroundMap;
+	GameMap<Block> foregroundMap;
+	GameMap<Block> backgroundMap;
 	GameMap<Tree> treeMap;
 	Camera2D camera;
 	float cameraSpeed = 7.0f;
 
-	int creativeSelectedBlock = ForegroundBlock::dirt;
+	int creativeSelectedBlock = Block::dirt;
 
 };
 
