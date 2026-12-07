@@ -86,6 +86,14 @@ struct Block
 	std::uint16_t type = 0;
 	std::uint8_t Col = 0;
 	std::uint8_t Row = 0;
+
+	void sanitize()
+	{
+		if (type >= BLOCKS_COUNT)
+		{
+			type = 0;
+		}
+	}
 };
 
 
@@ -100,9 +108,19 @@ struct Tree
 		trunk,
 		logLeaves,
 		logBroke,
-		trunkBroke
+		trunkBroke,
+
+		BLOCKS_COUNT,
 
 	};
 	std::uint8_t treeCol = 0;
 	std::uint8_t treeRow = 0;
+	
+	void sanitize()
+	{
+		if (treeCol >= BLOCKS_COUNT)
+		{
+			treeCol = 0;
+		}
+	}
 };

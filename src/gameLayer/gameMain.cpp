@@ -7,12 +7,15 @@
 #include <imgui.h>
 #include <rlImGui.h>
 #include "worldGeneration.h"
+#include "gameData.h"
+
 
 
 
 AssetManager assetManager;
 
 bool showImgui = false;
+bool creative = false;
 
 int worldWidth = 800;
 int worldHeight = 300;
@@ -56,8 +59,24 @@ bool updateGame()
 
 	if (gameData.creativeSelectedBlock < 0) { gameData.creativeSelectedBlock = 0; }
 	if (gameData.creativeSelectedBlock >= Block::BLOCKS_COUNT) { gameData.creativeSelectedBlock = Block::BLOCKS_COUNT - 1; }
+	if (IsKeyDown(KEY_LEFT_CONTROL) && IsMouseButtonDown(MOUSE_BUTTON_RIGHT)) { creative = true; gameData.creativeSelectedBlock = gameData.foregroundMap.getBlockSafe(blockX, blockY)->type; }
 
+	if (showImgui)
+	{
+		if (IsKeyPressed(KEY_ONE)) { gameData.selectionStart = Vector2{ (float)blockX,(float)blockY }; }
+		if (IsKeyPressed(KEY_TWO)) { gameData.selectionEnd = Vector2{ (float)blockX,(float)blockY }; }
+		if (IsKeyPressed(KEY_THREE)) { gameData.copyStructure.pasteIntoMap(gameData.foregroundMap, Vector2{ (float)blockX,(float)blockY }); }
+		
+		if (gameData.selectionStart.x > gameData.selectionEnd.x)
+		{
+			std::swap(gameData.selectionStart.x, gameData.selectionEnd.x);
+		}
+		if (gameData.selectionStart.y > gameData.selectionEnd.y)
+		{
+			std::swap(gameData.selectionStart.y, gameData.selectionEnd.y);
+		}
 
+	}
 	if (!showImgui)
 	{
 		if (IsMouseButtonDown(MOUSE_BUTTON_LEFT))
@@ -154,14 +173,54 @@ bool updateGame()
 		}
 
 	//draw selected blocks
-	DrawTexturePro(
-		assetManager.frame,
-		{ 0,0, (float)assetManager.frame.width, (float)assetManager.frame.height },
-		{ (float)blockX, (float)blockY, 1, 1 },
-		{ 0,0 },
-		0.0f,
-		WHITE
-	);
+	if (creative && gameData.creativeSelectedBlock != Block::air)
+	{
+		float size = 1.0f;
+		Rectangle src = getTextureAtlas(gameData.creativeSelectedBlock, 0, 32, 32);
+		Rectangle dst = { static_cast<float>(blockX) * size, static_cast<float>(blockY) * size, size, size };
+		
+		DrawTexturePro(
+			assetManager.textures,
+			src,
+			dst,
+			{ 0,0 },
+			0.0f,
+			Fade (WHITE, 0.8f)
+		);
+		DrawTexturePro(
+			assetManager.frame,
+			{ 0,0, (float)assetManager.frame.width, (float)assetManager.frame.height },
+			{ (float)blockX, (float)blockY, 1, 1 },
+			{ 0,0 },
+			0.0f,
+			YELLOW
+		);
+	}
+	else
+	{
+		DrawTexturePro(
+			assetManager.frame,
+			{ 0,0, (float)assetManager.frame.width, (float)assetManager.frame.height },
+			{ (float)blockX, (float)blockY, 1, 1 },
+			{ 0,0 },
+			0.0f,
+			WHITE
+		);
+	}
+
+	if (showImgui)
+	{
+		Rectangle rect;
+		rect.x = gameData.selectionStart.x;
+		rect.y = gameData.selectionStart.y;
+		rect.width = gameData.selectionEnd.x - gameData.selectionStart.x;
+		rect.height = gameData.selectionEnd.y - gameData.selectionStart.y;
+
+		rect.width++;
+		rect.height++;
+
+		DrawRectangleLinesEx(rect, 0.1, { 20,101,250,145 });
+	}
 
 	EndMode2D();
 	DrawFPS(10, 10);
@@ -177,6 +236,35 @@ bool updateGame()
 		{
 			gameData.camera.zoom = 40.0f;
 			gameData.cameraSpeed = 7.0f;
+		}
+
+		if (ImGui::Button("Copy"))
+		{
+			gameData.copyStructure.copyFromMap(gameData.foregroundMap,
+				gameData.selectionStart, gameData.selectionEnd);
+		}
+
+		ImGui::InputText("File name", gameData.saveName, sizeof(gameData.saveName));
+
+		if (ImGui::Button("Save to file"))
+		{
+			std::string path = RESOURCES_PATH "structures/";
+			path += gameData.saveName;
+			path += ".bin";
+
+			saveBlockDataToFile(gameData.copyStructure.mapData, gameData.copyStructure.w, gameData.copyStructure.h,
+				path.c_str());
+		}
+
+		if (ImGui::Button("Load from file"))
+		{
+			std::string path = RESOURCES_PATH "structures/";
+			path += gameData.saveName;
+			path += ".bin";
+
+			loadBlockDataFromFile(gameData.copyStructure.mapData,
+				gameData.copyStructure.w, gameData.copyStructure.h,
+				path.c_str());
 		}
 
 		ImGui::Separator();
