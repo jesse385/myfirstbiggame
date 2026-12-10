@@ -24,7 +24,7 @@ bool initGame()
 {
 	
 	assetManager.loadAll();
-	GenerateWorld(worldWidth, worldHeight, 1234);
+	GenerateWorld(worldWidth, worldHeight, 5555);
 
 
 	gameData.camera.target = { 100,100 };	//world-space center of view

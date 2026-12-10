@@ -2,7 +2,7 @@
 #include <FastNoiseSIMD.h>
 
 
-void GenerateWorld(int width, int height, int seed) 
+void GenerateWorld(int width, int height, int seed)
 {
 	gameData.foregroundMap.create(width, height);
 	gameData.backgroundMap.create(width, height);
@@ -10,73 +10,92 @@ void GenerateWorld(int width, int height, int seed)
 
 	std::ranlux24_base rng(seed);
 
-
 	//terrain generation
-#pragma region Terrain Generation
 
-	int desertStart = getRandomInt(rng, 10, width - 210);
-	int desertEnd = desertStart + 100 + getRandomInt(rng, 0, 100);
-	if (desertEnd > width) { desertEnd = width; }
-	
+	int dirtType = Block::dirt;
+	int backDirtType = Block::dirtBack;
+	int grassType = Block::grassBlock;
+	int stoneType = Block::stone;
+	int backStoneType = Block::stoneBack;
+
+	std::vector<int> stoneHeights;
+	int startStoneHeight = 90;
+	std::vector<float> caveNoise = GenerateCaveNoise(width, height, seed);
+	std::vector<float> dirtNoise = GenerateDirtNoise(width, seed);
+	GenerateStone(width, height, rng, startStoneHeight, stoneHeights, stoneType, backStoneType);
+	GenerateDirt(width, height, dirtNoise, stoneHeights, dirtType, backDirtType, grassType, stoneType, backStoneType);
+	GenerateDesert(width, height, rng, stoneHeights, dirtType, backDirtType, grassType, stoneType, backStoneType);
+
+	GenerateCaves(width, height, caveNoise);
+	GeneratePerlinWorms(width, height, rng);
+	GenerateTrees(width, height);
 
 
-	std::unique_ptr<FastNoiseSIMD> dirtNoiseGenerator(FastNoiseSIMD::NewFastNoiseSIMD());
-	std::unique_ptr<FastNoiseSIMD> cavesNoiseGenerator(FastNoiseSIMD::NewFastNoiseSIMD());
+}
 
-
-	dirtNoiseGenerator->SetSeed(seed);
-	cavesNoiseGenerator->SetSeed(seed);
-
-	dirtNoiseGenerator->SetNoiseType(FastNoiseSIMD::NoiseType::SimplexFractal);
-	dirtNoiseGenerator->SetFractalOctaves(1);
-	dirtNoiseGenerator->SetFractalGain(0.4f);
-	dirtNoiseGenerator->SetFrequency(0.02);
-
-	cavesNoiseGenerator->SetNoiseType(FastNoiseSIMD::NoiseType::SimplexFractal);
-	cavesNoiseGenerator->SetFractalOctaves(3);
-	cavesNoiseGenerator->SetFrequency(0.02f);
-
-	float* dirtNoise = FastNoiseSIMD::GetEmptySet(width);
-
-	dirtNoiseGenerator->FillNoiseSet(dirtNoise, 0, 0, 0, width, 1, 1);
-
-	//convert from [-1,1] to [0,1]
-	for (int i = 0; i < width; i++)
-	{
-		dirtNoise[i] = (dirtNoise[i] + 1) / 2;
-
-		//stoneNoise[i] = std::pow(stoneNoise[i],2); //steeper mountains
-	}
-
-	float* cavesNoise = FastNoiseSIMD::GetEmptySet(width * height);
-	cavesNoiseGenerator->FillNoiseSet(cavesNoise, 0, 0, 0, height, width, 1);
-
-	for (int i = 0; i < width * height; i++)
-	{
-		cavesNoise[i] = (cavesNoise[i] + 1) / 2;
-
-	}
-	auto getCaveNoise = [&](int x, int y)
+void GenerateTrees(int width, int height)
+{
+	for (int y = 1; y < height + 1; y++)
+		for (int x = 0; x < width; x++)
 		{
-			return cavesNoise[x + y * width];
-		};
+			auto* b = gameData.foregroundMap.getBlockSafe(x, y);
+			if (b && b->type == Block::grassBlock)
+			{
+				auto* above = gameData.foregroundMap.getBlockSafe(x, y - 1);
+				if (above && above->type == Block::air)
+				{
+					if (GetRandomValue(1, 100) <= 10)
+					{
+						int treeHeight = GetRandomValue(4, 7);
+						for (int h = 0; h < treeHeight; h++)
+						{
+							int targetY = (y - 1) - h;
+							auto* treeBlock = gameData.foregroundMap.getBlockSafe(x, targetY);
+							auto* treeVariation = gameData.treeMap.getBlockSafe(x, targetY);
+							if (!treeBlock || !treeVariation)continue;
 
+							treeBlock->type = Block::woodLog;
+							std::uint8_t row = static_cast<std::uint8_t>(GetRandomValue(0, 3));
+							if (h == 0) { treeVariation->treeCol = Tree::trunk; treeVariation->treeRow = row; }
+							else if (h > 0 && h < treeHeight - 2) { treeVariation->treeCol = Tree::log; treeVariation->treeRow = row; }
+							else if (h == treeHeight - 1) { treeVariation->treeCol = Tree::logLeaves; treeVariation->treeRow = row; }
 
-	int dirtOffsetStart = -5;
-	int dirtOffsetEnd = 35;
+						}
+						//leaves
+						int topY = (y)-(treeHeight);
+						for (int leafOffsetX = -1; leafOffsetX <= 1; leafOffsetX++)
+						{
+							for (int leafOffsetY = -3; leafOffsetY <= 0; leafOffsetY++)
+							{
+								if (leafOffsetX == 0 && leafOffsetY == 0)continue;
+								if (leafOffsetY == -3 && (leafOffsetX == -1 || leafOffsetX == 1))continue;
+								int leafX = x + leafOffsetX;
+								int leafY = topY + leafOffsetY;
+								auto* leafBlock = gameData.foregroundMap.getBlockSafe(leafX, leafY);
+								if (leafBlock && leafBlock->type == Block::air)
+								{
+									leafBlock->type = Block::leaves;
+								}
+							}
+						}
+					}
+				}
+			}
+		}
 
-	int stoneHeight = 90;
+}
 
+void GenerateStone(int width, int height,std::ranlux24_base& rng, int startStoneHeight, std::vector<int>& stoneHeights, int stoneType, int backStoneType)
+{
+	stoneHeights.assign(width, startStoneHeight);
+	int stoneHeight = startStoneHeight;
 	int keepDirectionTimeStone = getRandomInt(rng, 5, 40);
 	int directionStone = getRandomInt(rng, -2, 2);
 
 
 	for (int x = 0; x < width; x++)
 	{
-		
-		bool inDesert = (x >= desertStart && x <= desertEnd);
-		
-		//stone code X coordinate
+
 		keepDirectionTimeStone--;
 		if (keepDirectionTimeStone <= 0)
 		{
@@ -85,84 +104,75 @@ void GenerateWorld(int width, int height, int seed)
 		}
 		else if (directionStone == -1)
 		{
-			if (getRandomChance(rng, 0.25))
-			{
-				stoneHeight--;
-			}
+			if (getRandomChance(rng, 0.25)) stoneHeight--;
+			
 		}
 		else if (directionStone == -2)
 		{
-			if (getRandomChance(rng, 0.25))
-			{
-				stoneHeight--;
-			}
-			if (getRandomChance(rng, 0.25))
-			{
-				stoneHeight--;
-			}
+			if (getRandomChance(rng, 0.25)) stoneHeight--;
+			if (getRandomChance(rng, 0.25)) stoneHeight--;
 		}
 		else if (directionStone == 1)
 		{
-			if (getRandomChance(rng, 0.25))
-			{
-				stoneHeight++;
-			}
+			if (getRandomChance(rng, 0.25)) stoneHeight++;
+			
 		}
 		else if (directionStone == 2)
 		{
-			if (getRandomChance(rng, 0.25))
-			{
-				stoneHeight++;
-			}
-			if (getRandomChance(rng, 0.25))
-			{
-				stoneHeight++;
-			}
+			if (getRandomChance(rng, 0.25)) stoneHeight++;
+			if (getRandomChance(rng, 0.25)) stoneHeight++;
+			
 		}
 
 		//const int minStoneY = std::max(60, dirtHeight + 12);
-		if (stoneHeight < 80)
-		{
-			stoneHeight = 80;
-		}
-		if (stoneHeight > 160)
-		{
-			stoneHeight = 160;
-		}
-		
-		int dirtHeight = dirtOffsetStart + (dirtOffsetEnd - dirtOffsetStart) * dirtNoise[x];
-		dirtHeight = stoneHeight - dirtHeight;
-
-		int dirtType = Block::dirt;
-		int backDirtType = Block::dirtBack;
-		int grassType = Block::grassBlock;
-		int stoneType = Block::stone;
-		int backStoneType = Block::stoneBack;
-
-		if (inDesert)
-		{
-			dirtType = Block::sand;
-			grassType = Block::sand;
-			stoneType = Block::sandStone;
-			backDirtType = Block::sandBack;
-			backStoneType = Block::sandStoneBack;
-
-		}
-		
+		if (stoneHeight < 80) stoneHeight = 80;
+		if (stoneHeight > 160) stoneHeight = 160;
+		stoneHeights[x] = stoneHeight;
 
 		for (int y = 0; y < height; y++)
 		{
 
 			auto& block = gameData.foregroundMap.getBlocUnsafe(x, y);
 			auto& wall = gameData.backgroundMap.getBlocUnsafe(x, y);
-			if (y < dirtHeight)
+			if (y >= stoneHeight)
+			{
+				block.type = stoneType;
+				wall.type = backStoneType;
+				wall.Col = wall.type;
+				wall.Row = GetRandomValue(0, 3);
+			}
+
+		}
+
+
+	}
+
+}
+
+void GenerateDirt(int width, int height, std::vector<float> noise, const std::vector<int>& stoneHeights, int dirtType, int backDirtType, int grassType, int stoneType, int backStoneType)
+{
+	for (int x = 0; x < width; x++)
+	{
+		//Noise
+		int stoneY = stoneHeights[x];
+		float dirtThickness = 35.0f * noise[x]; //replace with noise later
+		int surfaceY = stoneY - dirtThickness; 
+
+		for (int y = 0; y < height; y++)
+		{
+
+			auto& block = gameData.foregroundMap.getBlocUnsafe(x, y);
+			auto& wall = gameData.backgroundMap.getBlocUnsafe(x, y);
+			
+			if (y < surfaceY)
 			{
 				block.type = Block::air;
 				wall.type = Block::air;
 			}
-			else if (y == dirtHeight)
+
+			if (y == surfaceY)
 			{
-				if (stoneHeight <= dirtHeight)
+				if (stoneY <= surfaceY)
 				{
 
 					block.type = stoneType;
@@ -178,56 +188,103 @@ void GenerateWorld(int width, int height, int seed)
 					wall.Row = GetRandomValue(0, 3);
 				}
 			}
-			else if (y > stoneHeight)
-			{
-				block.type = stoneType;
-				wall.type = backStoneType;
-				wall.Col = wall.type;
-				wall.Row = GetRandomValue(0, 3);
-			}
-			else
+			else if (y > surfaceY && block.type != Block::stone)
 			{
 				block.type = dirtType;
 				wall.type = backDirtType;
 				wall.Col = wall.type;
 				wall.Row = GetRandomValue(0, 3);
-			}
-			if (inDesert)
-			{
-				int desertMid = (desertStart + desertEnd) / 2;
-				int desertHalfWidth = (desertEnd - desertStart) / 2;
-				int distanceFromDesertMid = std::abs(x - desertMid);
-
-				//this gives a value from 0 at edge to 1 at center
-				float desertDistance = 1 - distanceFromDesertMid / float(desertHalfWidth);
-
-				int desertStoneStart = 10 + stoneHeight;
-				int desertStoneDepth = 20 + stoneHeight;
-
-				int triangleStoneY = desertStoneStart + desertDistance * desertStoneDepth;
-
-				//apply stone if below 
-				if (y > triangleStoneY)
-				{
-					block.type = Block::stone;
-					wall.type = Block::stoneBack;
-					wall.Col = wall.type;
-					wall.Row = GetRandomValue(0, 3);
-				}
 
 			}
 
-			if (getCaveNoise(x, y) < 0.30)
-			{
-				block.type = Block::air;
-			}
+			
+		
+
+			
 		}
+	}
+
+}
+
+std::vector<float> GenerateDirtNoise(int width, int seed)
+{
+	std::unique_ptr<FastNoiseSIMD> dirtNoiseGenerator(FastNoiseSIMD::NewFastNoiseSIMD());
+	dirtNoiseGenerator->SetSeed(seed);
+	dirtNoiseGenerator->SetNoiseType(FastNoiseSIMD::NoiseType::SimplexFractal);
+	dirtNoiseGenerator->SetFractalOctaves(1);
+	dirtNoiseGenerator->SetFractalGain(0.4f);
+	dirtNoiseGenerator->SetFrequency(0.02);
+
+	float* dirtNoise = FastNoiseSIMD::GetEmptySet(width);
+	dirtNoiseGenerator->FillNoiseSet(dirtNoise, 0, 0, 0, width, 1, 1);
+
+	//convert from [-1,1] to [0,1]
+	std::vector<float> outDirtNoise(width);
+	for (int i = 0; i < width; i++)
+	{
+		outDirtNoise[i] = (dirtNoise[i] + 1) / 2;
 
 	}
+
 	FastNoiseSIMD::FreeNoiseSet(dirtNoise);
+	return outDirtNoise;
+}
+
+void FillDirtNoise(int width, int seed, std::vector<float>& outDirtNoise)
+{
+	outDirtNoise.resize(width);
+}
+
+std::vector<float> GenerateCaveNoise(int width, int height, int seed)
+{
+	std::unique_ptr<FastNoiseSIMD> cavesNoiseGenerator(FastNoiseSIMD::NewFastNoiseSIMD());
+	cavesNoiseGenerator->SetSeed(seed);
+	cavesNoiseGenerator->SetNoiseType(FastNoiseSIMD::NoiseType::SimplexFractal);
+	cavesNoiseGenerator->SetFractalOctaves(3);
+	cavesNoiseGenerator->SetFrequency(0.02f);
+
+	int totalCount = width * height;
+	float* cavesNoise = FastNoiseSIMD::GetEmptySet(totalCount);
+	cavesNoiseGenerator->FillNoiseSet(cavesNoise, 0, 0, 0, height, width, 1);
+
+	std::vector<float> outCaveNoise(totalCount);
+	for (int i = 0; i < totalCount; i++)
+	{
+		outCaveNoise[i] = (cavesNoise[i] + 1) / 2;
+	}
+
 	FastNoiseSIMD::FreeNoiseSet(cavesNoise);
-	
-#pragma region perlin worms
+	return outCaveNoise;
+}
+
+void FillCaveNoise(int width, int height, int seed, std::vector<float>& cavesNoise)
+{
+	cavesNoise.resize(width * height);
+
+}
+
+void GenerateCaves(int width, int height, const std::vector<float>& caveNoise, float threshold)
+{
+
+	for (int x = 0; x < width; x++)
+	{
+		for (int y = 0; y < height; y++)
+		{
+			if (caveNoise[x + y * width] < threshold)
+			{
+				auto& block = gameData.foregroundMap.getBlocUnsafe(x, y);
+				block.type = Block::air;
+			}
+
+		}
+	}
+
+
+
+}
+
+void GeneratePerlinWorms(int width, int height, std::ranlux24_base& rng)
+{
 	for (int i = 0; i < 20; i++)
 	{
 		float x = getRandomInt(rng, 10, width - 10);
@@ -293,224 +350,75 @@ void GenerateWorld(int width, int height, int seed)
 
 	}
 
-#pragma endregion
+}
 
+void GenerateDesert(int width, int height, std::ranlux24_base rng, std::vector<int> stoneHeights, int dirtType, int backDirtType, int grassType, int stoneType, int backStoneType)
+{
+	dirtType = Block::sand;
+	backDirtType = Block::sandBack;
+	grassType = Block::sand;
+	stoneType = Block::sandStone;
+	backStoneType = Block::sandStoneBack;
+	
+	int desertStart = getRandomInt(rng, 10, width - 210);
+	int desertEnd = desertStart + 100 + getRandomInt(rng, 0, 100);
+	if (desertEnd > width) { desertEnd = width; }
 
-#pragma region Tree generation
-
-	for (int y = 1; y < height + 1; y++)
-		for (int x = 0; x < width; x++)
-		{
-			auto* b = gameData.foregroundMap.getBlockSafe(x, y);
-			if (b && b->type == Block::grassBlock)
-			{
-				auto* above = gameData.foregroundMap.getBlockSafe(x, y - 1);
-				if (above && above->type == Block::air)
-				{
-					if (GetRandomValue(1, 100) <= 10)
-					{
-						int treeHeight = GetRandomValue(4, 7);
-						for (int h = 0; h < treeHeight; h++)
-						{
-							int targetY = (y - 1) - h;
-							auto* treeBlock = gameData.foregroundMap.getBlockSafe(x, targetY);
-							auto* treeVariation = gameData.treeMap.getBlockSafe(x, targetY);
-							if (!treeBlock || !treeVariation)continue;
-
-							treeBlock->type = Block::woodLog;
-							std::uint8_t row = static_cast<std::uint8_t>(GetRandomValue(0, 3));
-							if (h == 0) { treeVariation->treeCol = Tree::trunk; treeVariation->treeRow = row; }
-							else if (h > 0 && h < treeHeight - 2) { treeVariation->treeCol = Tree::log; treeVariation->treeRow = row; }
-							else if (h == treeHeight - 1) { treeVariation->treeCol = Tree::logLeaves; treeVariation->treeRow = row; }
-
-						}
-						//leaves
-						int topY = (y)-(treeHeight);
-						for (int leafOffsetX = -1; leafOffsetX <= 1; leafOffsetX++)
-						{
-							for (int leafOffsetY = -3; leafOffsetY <= 0; leafOffsetY++)
-							{
-								if (leafOffsetX == 0 && leafOffsetY == 0)continue;
-								if (leafOffsetY == -3 && (leafOffsetX == -1 || leafOffsetX == 1))continue;
-								int leafX = x + leafOffsetX;
-								int leafY = topY + leafOffsetY;
-								auto* leafBlock = gameData.foregroundMap.getBlockSafe(leafX, leafY);
-								if (leafBlock && leafBlock->type == Block::air)
-								{
-									leafBlock->type = Block::leaves;
-								}
-							}
-						}
-					}
-				}
-			}
-		}
-
-#pragma endregion
-	/* old code
-	int keepDirectionTimeDirt = getRandomInt(rng, 5, 40);
-	int directionDirt = getRandomInt(rng, -2, 2);
-
-	int keepDirectionTimeStone = getRandomInt(rng, 5, 40);
-	int directionStone = getRandomInt(rng, -2, 2);
-
-	int dirtHeight = 70;
-	int stoneHeight = 90;
-
-	for (int x = 0; x < width; x++)
+	for (int x = desertStart; x < desertEnd; x++)
 	{
-
-		keepDirectionTimeDirt--;
-		if (keepDirectionTimeDirt <= 0)
-		{
-			keepDirectionTimeDirt = getRandomInt(rng, 5, 40);
-			directionDirt = getRandomInt(rng, -2, 2);
-		}
-		else if (directionDirt == -1)
-		{
-			if (getRandomChance(rng, 0.25))
-			{
-				dirtHeight--;
-			}
-		}
-		else if (directionDirt == -2)
-		{
-			if (getRandomChance(rng, 0.25))
-			{
-				dirtHeight--;
-			}
-			if (getRandomChance(rng, 0.25))
-			{
-				dirtHeight--;
-			}
-		}
-		else if (directionDirt == 1)
-		{
-			if (getRandomChance(rng, 0.25))
-			{
-				dirtHeight++;
-			}
-		}
-		else if (directionDirt == 2)
-		{
-			if (getRandomChance(rng, 0.25))
-			{
-				dirtHeight++;
-			}
-			if (getRandomChance(rng, 0.25))
-			{
-				dirtHeight++;
-			}
-		}
-		if (dirtHeight < 50)
-		{
-			dirtHeight = 50;
-		}
-		if (dirtHeight > 90)
-		{
-			dirtHeight = 90;
-		}
-		//stone code X coordinate
-		keepDirectionTimeStone--;
-		if (keepDirectionTimeStone <= 0)
-		{
-			keepDirectionTimeStone = getRandomInt(rng, 5, 40);
-			directionStone = getRandomInt(rng, -2, 2);
-		}
-		else if (directionStone == -1)
-		{
-			if (getRandomChance(rng, 0.25))
-			{
-				stoneHeight--;
-			}
-		}
-		else if (directionStone == -2)
-		{
-			if (getRandomChance(rng, 0.25))
-			{
-				stoneHeight--;
-			}
-			if (getRandomChance(rng, 0.25))
-			{
-				stoneHeight--;
-			}
-		}
-		else if (directionStone == 1)
-		{
-			if (getRandomChance(rng, 0.25))
-			{
-				stoneHeight++;
-			}
-		}
-		else if (directionStone == 2)
-		{
-			if (getRandomChance(rng, 0.25))
-			{
-				stoneHeight++;
-			}
-			if (getRandomChance(rng, 0.25))
-			{
-				stoneHeight++;
-			}
-		}
 		
-		//const int minStoneY = std::max(60, dirtHeight + 12);
-		if (stoneHeight < 80)
-		{
-			stoneHeight = 80;
-		}
-		if (stoneHeight > 160)
-		{
-			stoneHeight = 160;
-		}
+		bool inDesert = (x >= desertStart && x <= desertEnd);
 
-		const int surfaceY = std::min(dirtHeight, stoneHeight);
-		//height code for block assignment
-		for (int y = 0; y < height; y++)
+		if (inDesert)
 		{
-			auto& block = gameData.foregroundMap.getBlocUnsafe(x, y);
-			auto& wall = gameData.backgroundMap.getBlocUnsafe(x, y);
-			if (y < surfaceY)
+			
+			int desertMid = (desertStart + desertEnd) / 2;
+			int desertHalfWidth = (desertEnd - desertStart) / 2;
+			int distanceFromDesertMid = std::abs(x - desertMid);
+
+			
+			float desertDistance = 1 - distanceFromDesertMid / float(desertHalfWidth);
+			int baseStoneY = stoneHeights[x];
+			int desertStoneStart = 10 + baseStoneY;
+			int desertStoneDepth = 20 + baseStoneY;
+			int triangleStoneY = desertStoneStart + desertDistance * desertStoneDepth;
+
+			bool foundSurface = false;
+			for (int y = 0; y < height; y++)
 			{
-				block.type = Block::air;
-				wall.backgroundType = Block::air;
-			}
-			else if (y == surfaceY)
-			{
-				if (stoneHeight <= dirtHeight)
+				auto& block = gameData.foregroundMap.getBlocUnsafe(x, y);
+				auto& wall = gameData.backgroundMap.getBlocUnsafe(x, y);
+
+
+				if (block.type == Block::air && wall.type == Block::air) continue;
+				//apply stone if below 
+				if (y > triangleStoneY)
 				{
-
 					block.type = Block::stone;
-					wall.backgroundType = Block::stone;
-					wall.backCol = wall.backgroundType;
-					wall.backRow = GetRandomValue(0, 3);
+					wall.type = Block::stoneBack;
+					wall.Col = wall.type;
+					wall.Row = GetRandomValue(0, 3);
+				}
+				else if (!foundSurface && block.type != Block::air)
+				{
+					block.type = grassType;
+					wall.type = backDirtType;
+					foundSurface = true;
 				}
 				else
 				{
-					block.type = Block::grassBlock;
-					wall.backgroundType = Block::dirt;
-					wall.backCol = wall.backgroundType;
-					wall.backRow = GetRandomValue(0, 3);
+					block.type = dirtType;
+					wall.type = backDirtType;
 				}
-			}
-			else if (y > stoneHeight)
-			{
-				block.type = Block::stone;
-				wall.backgroundType = Block::stone;
-				wall.backCol = wall.backgroundType;
-				wall.backRow = GetRandomValue(0, 3);
-			}
-			else 
-			{
-				block.type = Block::dirt;
-				wall.backgroundType = Block::dirt;
-				wall.backCol = wall.backgroundType;
-				wall.backRow = GetRandomValue(0, 3);
-			}
-			
-		}
-	}
-#pragma endregion
 
-*/
+				wall.Col = wall.type;
+				wall.Row = GetRandomValue(0, 3);
+			}
+		}
+
+	}
+
+
+
 }
+
