@@ -20,5 +20,6 @@ void GenerateCaves(int width, int height, const std::vector<float>& caveNoise, f
 void GeneratePerlinWorms(int width, int height, std::ranlux24_base& rng);
 void GenerateDesert(int width, int height, std::ranlux24_base rng, std::vector<int> stoneHeights, int dirtType, int backDirtType, int grassType, int stoneType, int backStoneType);
 
+void GenerateOres(int width, int height, std::ranlux24_base rng, std::vector<int> stoneHeights);
 
 

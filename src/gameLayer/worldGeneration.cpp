@@ -28,6 +28,7 @@ void GenerateWorld(int width, int height, int seed)
 
 	GenerateCaves(width, height, caveNoise);
 	GeneratePerlinWorms(width, height, rng);
+	GenerateOres(width, height, rng, stoneHeights);
 	GenerateTrees(width, height);
 
 
@@ -418,6 +419,64 @@ void GenerateDesert(int width, int height, std::ranlux24_base rng, std::vector<i
 
 	}
 
+
+
+}
+
+void GenerateOres(int width, int height, std::ranlux24_base rng, std::vector<int> stoneHeights)
+{
+
+	//Generate Iron
+	
+	for (int x = 1; x < width - 1; x++)
+	{
+
+		const int offSet[4][2] = { { 0,1 },{ 0,-1 },{ 1,0 },{ -1,0 } };
+		int ironStart = stoneHeights[x] + 15;
+		int ironEnd = ironStart + 50;
+		for (int y = 1; y < height - 1; y++)
+		{
+			auto& seedBlock = gameData.foregroundMap.getBlocUnsafe(x, y);
+			if (y > ironStart && y < ironEnd && seedBlock.type == Block::stone)
+			{
+				int ironSpawn = getRandomInt(rng, 1, 100);
+				int threshold = 2;
+				if (ironSpawn < threshold)
+				{
+					seedBlock.type = Block::iron;
+				
+
+					for (const auto& off : offSet)
+					{
+						if (getRandomInt(rng, 1, 100) < 50)
+						{
+							auto* neighbor = gameData.foregroundMap.getBlockSafe(x + off[0], y + off[1]);
+							if (neighbor && neighbor->type == Block::stone)
+							{
+								neighbor->type = Block::iron;
+
+								for(const auto& off :offSet)
+									if (getRandomInt(rng, 1, 100) < 25)
+									{
+										auto* bigBong = gameData.foregroundMap.getBlockSafe(x + off[0], y + off[1]);
+										if (bigBong && bigBong->type == Block::stone)
+										{
+											bigBong->type = Block::iron;
+										}
+									}
+							}
+						}
+					}
+				}
+			
+
+				
+			}
+
+
+		}
+
+	}
 
 
 }
