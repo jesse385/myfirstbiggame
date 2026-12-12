@@ -8,6 +8,7 @@
 #include <rlImGui.h>
 #include "worldGeneration.h"
 #include "gameData.h"
+#include "physics.h"
 
 
 
@@ -221,6 +222,23 @@ bool updateGame()
 
 		DrawRectangleLinesEx(rect, 0.1, { 20,101,250,145 });
 	}
+
+	//point intersect test
+	Transform2D test;
+	test.pos = { 20.5, 120.5 };
+	test.w = 1;
+	test.h = 1;
+
+	if (test.intersectPoint(worldPos))
+	{
+		DrawRectangleLinesEx(test.getAABB(), 0.1, GREEN);
+	}
+	else
+	{
+		DrawRectangleLinesEx(test.getAABB(), 0.1, BLUE);
+	}
+	//end test
+
 
 	EndMode2D();
 	DrawFPS(10, 10);

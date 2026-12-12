@@ -433,7 +433,7 @@ void GenerateOres(int width, int height, std::ranlux24_base rng, std::vector<int
 
 		const int offSet[4][2] = { { 0,1 },{ 0,-1 },{ 1,0 },{ -1,0 } };
 		int ironStart = stoneHeights[x] + 15;
-		int ironEnd = ironStart + 50;
+		int ironEnd = ironStart + 75;
 		for (int y = 1; y < height - 1; y++)
 		{
 			auto& seedBlock = gameData.foregroundMap.getBlocUnsafe(x, y);
@@ -479,5 +479,157 @@ void GenerateOres(int width, int height, std::ranlux24_base rng, std::vector<int
 	}
 
 
+	//generate copper
+	for (int x = 1; x < width - 1; x++)
+	{
+
+		const int offSetC[4][2] = { { 0,1 },{ 0,-1 },{ 1,0 },{ -1,0 } };
+		int copperStart = stoneHeights[x];
+		int copperEnd = copperStart + 63;
+		for (int y = 1; y < height - 1; y++)
+		{
+			auto& seedBlock = gameData.foregroundMap.getBlocUnsafe(x, y);
+			if (y > copperStart && y < copperEnd && seedBlock.type == Block::stone)
+			{
+				int copperSpawn = getRandomInt(rng, 1, 100);
+				int thresholdCop = 3;
+				if (copperSpawn < thresholdCop)
+				{
+					seedBlock.type = Block::copper;
+
+
+					for (const auto& off : offSetC)
+					{
+						if (getRandomInt(rng, 1, 100) < 42)
+						{
+							auto* neighbor = gameData.foregroundMap.getBlockSafe(x + off[0], y + off[1]);
+							if (neighbor && neighbor->type == Block::stone)
+							{
+								neighbor->type = Block::copper;
+
+								for (const auto& off : offSetC)
+									if (getRandomInt(rng, 1, 100) < 33)
+									{
+										auto* bigBong = gameData.foregroundMap.getBlockSafe(x + off[0], y + off[1]);
+										if (bigBong && bigBong->type == Block::stone)
+										{
+											bigBong->type = Block::copper;
+										}
+									}
+							}
+						}
+					}
+				}
+
+
+
+			}
+
+
+		}
+
+	}
+
+	//generate gold
+	for (int x = 1; x < width - 1; x++)
+	{
+
+		const int offSetG[4][2] = { { 0,1 },{ 0,-1 },{ 1,0 },{ -1,0 } };
+		int goldStart = stoneHeights[x] + 50;
+		int goldEnd = goldStart + 65;
+		for (int y = 1; y < height - 1; y++)
+		{
+			auto& seedBlock = gameData.foregroundMap.getBlocUnsafe(x, y);
+			if (y > goldStart && y < goldEnd && seedBlock.type == Block::stone)
+			{
+				int copperSpawn = getRandomInt(rng, 1, 100);
+				int thresholdCop = 2;
+				if (copperSpawn < thresholdCop)
+				{
+					seedBlock.type = Block::gold;
+
+
+					for (const auto& off : offSetG)
+					{
+						if (getRandomInt(rng, 1, 100) < 19)
+						{
+							auto* neighbor = gameData.foregroundMap.getBlockSafe(x + off[0], y + off[1]);
+							if (neighbor && neighbor->type == Block::stone)
+							{
+								neighbor->type = Block::gold;
+
+								for (const auto& off : offSetG)
+									if (getRandomInt(rng, 1, 100) < 55)
+									{
+										auto* bigBong = gameData.foregroundMap.getBlockSafe(x + off[0], y + off[1]);
+										if (bigBong && bigBong->type == Block::stone)
+										{
+											bigBong->type = Block::gold;
+										}
+									}
+							}
+						}
+					}
+				}
+
+
+
+			}
+
+
+		}
+
+	}
+
+	//generate ruby
+	for (int x = 1; x < width - 1; x++)
+	{
+
+		const int offSetE[4][2] = { { 0,1 },{ 0,-1 },{ 1,0 },{ -1,0 } };
+		int emStart = stoneHeights[x] + 100;
+		int emEnd = emStart + 65;
+		for (int y = 1; y < height - 1; y++)
+		{
+			auto& seedBlock = gameData.foregroundMap.getBlocUnsafe(x, y);
+			if (y > emStart && y < emEnd && seedBlock.type == Block::stone)
+			{
+				int copperSpawn = getRandomInt(rng, 1, 100);
+				int thresholdCop = 2;
+				if (copperSpawn < thresholdCop)
+				{
+					seedBlock.type = Block::rubyBlock;
+
+
+					for (const auto& off : offSetE)
+					{
+						if (getRandomInt(rng, 1, 100) < 15)
+						{
+							auto* neighbor = gameData.foregroundMap.getBlockSafe(x + off[0], y + off[1]);
+							if (neighbor && neighbor->type == Block::stone)
+							{
+								neighbor->type = Block::rubyBlock;
+
+								for (const auto& off : offSetE)
+									if (getRandomInt(rng, 1, 100) < 63)
+									{
+										auto* bigBong = gameData.foregroundMap.getBlockSafe(x + off[0], y + off[1]);
+										if (bigBong && bigBong->type == Block::stone)
+										{
+											bigBong->type = Block::rubyBlock;
+										}
+									}
+							}
+						}
+					}
+				}
+
+
+
+			}
+
+
+		}
+
+	}
 }
 
