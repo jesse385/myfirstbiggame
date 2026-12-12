@@ -94,6 +94,43 @@ struct Block
 			type = 0;
 		}
 	}
+
+	bool IsCollidable() 
+	{
+		switch (type)
+		{
+		case air:
+		case leaves:
+		case platform:
+		case workBench:
+		case painting:
+		case sapling:
+		case door:
+		case jar:
+		case table:
+		case wordrobe:
+		case bookShelf:
+		case icePlatform:
+		case iceTable:
+		case iceWardrobe:
+		case iceBookShelf:
+		case sandPlatform:
+		case sandTable:
+		case sandWardrobe:
+		case sandBookShelf:
+		case bonePlatform:
+		case boneBench:
+		case boneWordrobe:
+		case boneBookShelf:
+		case woodLog:
+			return false;
+		default:
+			return true;
+
+
+		}
+		return false;
+	}
 };
 
 

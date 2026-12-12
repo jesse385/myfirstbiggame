@@ -8,7 +8,6 @@
 #include <rlImGui.h>
 #include "worldGeneration.h"
 #include "gameData.h"
-#include "physics.h"
 
 
 
@@ -17,6 +16,7 @@ AssetManager assetManager;
 
 bool showImgui = false;
 bool creative = false;
+bool playerTest = false;
 
 int worldWidth = 800;
 int worldHeight = 300;
@@ -31,6 +31,12 @@ bool initGame()
 	gameData.camera.target = { 100,100 };	//world-space center of view
 	gameData.camera.rotation = 0.0f;
 	gameData.camera.zoom = 40.0f;
+
+	//test player
+	gameData.player.Teleport({ 20,60 });
+	gameData.player.transform.w = 0.9f;
+	gameData.player.transform.h = 1.8f;
+	//end test
 
 	return true;
 }
@@ -48,12 +54,33 @@ bool updateGame()
 	if (IsKeyPressed(KEY_F10)) { showImgui = !showImgui; }
 
 #pragma region camera movement
+	/*
 	if (IsKeyDown(KEY_LEFT)) { gameData.camera.target.x -= gameData.cameraSpeed * deltaTime; }
 	if (IsKeyDown(KEY_RIGHT)) { gameData.camera.target.x += gameData.cameraSpeed * deltaTime; }
 	if (IsKeyDown(KEY_UP)) { gameData.camera.target.y -= gameData.cameraSpeed * deltaTime; }
 	if (IsKeyDown(KEY_DOWN)) { gameData.camera.target.y += gameData.cameraSpeed * deltaTime; }
+	*/
+	//player
+	int jump = 30;
+	if (IsKeyDown(KEY_A)) { gameData.player.transform.pos.x -= gameData.cameraSpeed * GetFrameTime(); }
+	if (IsKeyDown(KEY_D)) { gameData.player.transform.pos.x += gameData.cameraSpeed * GetFrameTime(); }
+	if (IsKeyDown(KEY_W)) { gameData.player.transform.pos.y -= gameData.cameraSpeed * GetFrameTime(); }
+	//if (IsKeyDown(KEY_S)) { gameData.player.transform.pos.y += gameData.cameraSpeed * GetFrameTime(); }
+	if (IsKeyPressed(KEY_SPACE)) { gameData.player.Jump(12.0f); }
 
 #pragma endregion
+
+#pragma region entities
+
+	gameData.player.ApplyGravity();
+	gameData.player.UpdateForces(deltaTime);
+	gameData.player.ResolveConstraints(gameData.foregroundMap);
+	gameData.camera.target = gameData.player.GetPosition();
+	gameData.player.UpdateFinal();
+	
+
+#pragma endregion
+
 	Vector2 worldPos = GetScreenToWorld2D(GetMousePosition(), gameData.camera);
 	int blockX = (int)floor(worldPos.x);
 	int blockY = (int)floor(worldPos.y);
@@ -224,6 +251,7 @@ bool updateGame()
 	}
 
 	//point intersect test
+	/*
 	Transform2D test;
 	test.pos = { 20.5, 120.5 };
 	test.w = 1;
@@ -237,8 +265,23 @@ bool updateGame()
 	{
 		DrawRectangleLinesEx(test.getAABB(), 0.1, BLUE);
 	}
+	*/
 	//end test
 
+	//test player
+	Transform2D playerSprite = gameData.player.transform;
+	playerSprite.w = 1;
+	playerSprite.h = 2;
+	playerSprite.pos.y -= (playerSprite.h - gameData.player.transform.h) / 2;
+	DrawTexturePro(
+		assetManager.player,
+		{ 0,0,(float)assetManager.player.width, (float)assetManager.player.height },
+		playerSprite.getAABB(), //dest
+		{ 0,0 }, //origin (top left corner
+		0.0f,
+		WHITE //tint
+	);
+	DrawRectangleLinesEx(gameData.player.transform.getAABB(), 0.1, { 20,101,250,120 });
 
 	EndMode2D();
 	DrawFPS(10, 10);

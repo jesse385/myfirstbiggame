@@ -1,6 +1,7 @@
 #pragma once
 #include <saveMap.h>
 #include "structure.h"
+#include "physics.h"
 
 struct GameData
 {
@@ -18,6 +19,8 @@ struct GameData
 	Structure copyStructure;
 
 	char saveName[100] = {};
+
+	PhysicalEntity player;
 
 };
 inline GameData gameData;
