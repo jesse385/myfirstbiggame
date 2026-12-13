@@ -3,6 +3,7 @@
 #include <physics.h>
 #include <raylib.h>
 #include <random>
+#include <entityAnimation.h>
 
 struct AssetManager;
 
@@ -15,6 +16,7 @@ struct Slime
 
 	}
 
+	EntityAnimation animation;
 	PhysicalEntity physics;
 	Vector2& GetPosition()
 	{

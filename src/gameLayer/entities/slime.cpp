@@ -10,7 +10,7 @@ void Slime::render(AssetManager& assetManager)
 
 	DrawTexturePro(
 		assetManager.slime,
-		getTextureAtlas(0, 0, 32, 32),
+		getTextureAtlas(animation.positionX, animation.positionY, 32, 32),
 		aabb,
 		{ 0,0 },
 		0.0f,
@@ -49,6 +49,11 @@ void Slime::update(float deltaTime, std::ranlux24_base rng, Vector2 playerPositi
 	if (physics.downTouch)
 	{
 		moveSpeed = 0;
+		animation.setAnimation(0); //staying
+	}
+	else
+	{
+		animation.setAnimation(1); //in air
 	}
 	jumpTimer -= deltaTime;
 
@@ -93,5 +98,7 @@ void Slime::update(float deltaTime, std::ranlux24_base rng, Vector2 playerPositi
 	{
 		GetPosition().x += deltaTime * moveSpeed;
 	}
+
+	animation.update(deltaTime, 0.08, 7);
 
 }
