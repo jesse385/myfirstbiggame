@@ -11,7 +11,6 @@
 
 
 
-
 AssetManager assetManager;
 
 bool showImgui = false;
@@ -37,6 +36,7 @@ bool initGame()
 	gameData.player.transform.w = 0.9f;
 	gameData.player.transform.h = 1.8f;
 	//end test
+	gameData.slime.physics.Teleport({ 18, 60 });
 
 	return true;
 }
@@ -77,6 +77,14 @@ bool updateGame()
 	gameData.player.ResolveConstraints(gameData.foregroundMap);
 	gameData.camera.target = gameData.player.GetPosition();
 	gameData.player.UpdateFinal();
+
+	//slime
+	std::ranlux24_base rng(std::random_device{}());
+	gameData.slime.update(deltaTime, rng,gameData.player.GetPosition());
+	gameData.slime.physics.ApplyGravity();
+	gameData.slime.physics.UpdateForces(deltaTime);
+	gameData.slime.physics.ResolveConstraints(gameData.foregroundMap);
+	gameData.slime.physics.UpdateFinal();
 	
 
 #pragma endregion
@@ -267,6 +275,9 @@ bool updateGame()
 	}
 	*/
 	//end test
+	
+	//draw slime
+	gameData.slime.render(assetManager);
 
 	//test player
 	Transform2D playerSprite = gameData.player.transform;

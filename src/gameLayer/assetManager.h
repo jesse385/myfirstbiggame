@@ -9,6 +9,8 @@ struct AssetManager
 	Texture2D frame = {};
 	Texture2D treeTextures = {};
 	Texture2D player = {};
+	Texture2D backgroundForest = {};
+	Texture2D slime = {};
 
 	void loadAll();
 

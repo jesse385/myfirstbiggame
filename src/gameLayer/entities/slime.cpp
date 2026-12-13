@@ -1,0 +1,97 @@
+#include "slime.h"
+#include <assetManager.h>
+#include "helpers.h"
+#include <randomStuff.h>
+
+void Slime::render(AssetManager& assetManager)
+{
+	
+	auto aabb = getRectangleForEntity(physics.transform, 1, 1);
+
+	DrawTexturePro(
+		assetManager.slime,
+		getTextureAtlas(0, 0, 32, 32),
+		aabb,
+		{ 0,0 },
+		0.0f,
+		WHITE
+	);
+
+}
+
+void Slime::update(float deltaTime, std::ranlux24_base rng, Vector2 playerPosition)
+{
+	changeStateTimer -= deltaTime;
+
+	if (changeStateTimer < 0)
+	{
+		changeStateTimer = getRandomFloat(rng, 1, 7);
+		float distanceToPlayer = Vector2Distance(playerPosition, GetPosition());
+
+		if (distanceToPlayer < 20)
+		{
+			if (getRandomChance(rng, 0.8))
+			{
+				currentState = STATE_CHASING;
+			}
+			else
+			{
+				currentState = STATE_WONDERING;
+			}
+
+		}
+		else
+		{
+			currentState = STATE_WONDERING;
+		}
+	}
+
+	if (physics.downTouch)
+	{
+		moveSpeed = 0;
+	}
+	jumpTimer -= deltaTime;
+
+	switch (currentState)
+	{
+
+		case STATE_WONDERING:
+		{
+			if (jumpTimer < 0)
+			{
+				jumpTimer = getRandomFloat(rng, 3, 12);
+
+				physics.Jump(10);
+				moveSpeed = getRandomFloat(rng, -7, 7);
+
+			}
+		}
+		break;
+
+		case STATE_CHASING:
+		{
+			if (jumpTimer < 0)
+			{
+				jumpTimer = getRandomFloat(rng, 2, 7);
+				physics.Jump(10);
+
+				if (playerPosition.x > GetPosition().x)
+				{
+					moveSpeed = getRandomFloat(rng, 1, 7);
+
+				}
+				else
+				{
+					moveSpeed = -getRandomFloat(rng, 1, 7);
+				}
+
+			}
+		}
+	}
+
+	if (moveSpeed)
+	{
+		GetPosition().x += deltaTime * moveSpeed;
+	}
+
+}

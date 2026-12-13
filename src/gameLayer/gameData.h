@@ -2,6 +2,8 @@
 #include <saveMap.h>
 #include "structure.h"
 #include "physics.h"
+#include <entities/slime.h>
+
 
 struct GameData
 {
@@ -21,6 +23,7 @@ struct GameData
 	char saveName[100] = {};
 
 	PhysicalEntity player;
+	Slime slime;
 
 };
 inline GameData gameData;

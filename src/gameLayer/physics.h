@@ -101,9 +101,9 @@ struct PhysicalEntity
 	bool rightTouch = 0;
 	bool isGrounded() const { return downTouch; }
 
-	void Jump(float jumpImpulse) {
+	void Jump(float jumpForce) {
 		if (downTouch) {
-			velocity.y = -jumpImpulse;
+			velocity.y = -jumpForce;
 			downTouch = false;
 		}
 	}
