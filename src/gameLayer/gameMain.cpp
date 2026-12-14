@@ -8,6 +8,7 @@
 #include <rlImGui.h>
 #include "worldGeneration.h"
 #include "gameData.h"
+#include "entities/droppedItem.h"
 
 //helper function
 void spawnSlime(Vector2 position)
@@ -16,6 +17,17 @@ void spawnSlime(Vector2 position)
 	slime.physics.Teleport(position);
 	auto id = gameData.entities.idHolder.getEntityIdAndIncrement();
 	gameData.entities.entities[id] = std::make_unique<Slime>(slime);
+}
+
+//helper function droppeditems
+void spawnDroppedItem(Vector2 position, int type)
+{
+	
+	DroppedItem droppedItem;
+	droppedItem.teleport(position);
+	droppedItem.itemType = type;
+	auto id = gameData.entities.idHolder.getEntityIdAndIncrement();
+	gameData.entities.entities[id] = (std::make_unique<DroppedItem>(droppedItem));
 }
 
 AssetManager assetManager;
@@ -39,9 +51,9 @@ bool initGame()
 	gameData.camera.zoom = 40.0f;
 
 	//test player
-	gameData.player.Teleport({ 20,60 });
-	gameData.player.transform.w = 0.9f;
-	gameData.player.transform.h = 1.8f;
+	gameData.player.physics.Teleport({ 20,60 });
+	gameData.player.physics.transform.w = 0.9f;
+	gameData.player.physics.transform.h = 1.8f;
 	//end test
 	spawnSlime({ 18,60 });
 
@@ -69,36 +81,57 @@ bool updateGame()
 	*/
 	//player
 	int jump = 30;
-	if (IsKeyDown(KEY_A)) { gameData.player.transform.pos.x -= gameData.cameraSpeed * GetFrameTime(); }
-	if (IsKeyDown(KEY_D)) { gameData.player.transform.pos.x += gameData.cameraSpeed * GetFrameTime(); }
-	if (IsKeyDown(KEY_W)) { gameData.player.transform.pos.y -= gameData.cameraSpeed * GetFrameTime(); }
+	if (IsKeyDown(KEY_A)) { gameData.player.physics.transform.pos.x -= gameData.cameraSpeed * GetFrameTime(); }
+	if (IsKeyDown(KEY_D)) { gameData.player.physics.transform.pos.x += gameData.cameraSpeed * GetFrameTime(); }
+	if (IsKeyDown(KEY_W)) { gameData.player.physics.transform.pos.y -= gameData.cameraSpeed * GetFrameTime(); }
 	//if (IsKeyDown(KEY_S)) { gameData.player.transform.pos.y += gameData.cameraSpeed * GetFrameTime(); }
-	if (IsKeyPressed(KEY_SPACE)) { gameData.player.Jump(12.0f); }
+	if (IsKeyPressed(KEY_SPACE)) { gameData.player.physics.Jump(12.0f); }
 
 #pragma endregion
 
 #pragma region entities
 
-	gameData.player.ApplyGravity();
-	gameData.player.UpdateForces(deltaTime);
-	gameData.player.ResolveConstraints(gameData.foregroundMap);
+	//lamba update entity function
+	auto updateEntityPhysics = [&](Entity& entity, bool applyGravity = true)
+		{
+			if (applyGravity) { entity.physics.ApplyGravity(); }
+			entity.physics.UpdateForces(deltaTime);
+			entity.physics.ResolveConstraints(gameData.foregroundMap);
+			entity.physics.UpdateFinal();
+		};
+	//update player physics
+	updateEntityPhysics(gameData.player);
+	
 	gameData.camera.target = gameData.player.GetPosition();
-	gameData.player.UpdateFinal();
 
 	//update entities
 	std::ranlux24_base rng(std::random_device{}());
-	EntityUpdateData updateData
+	for (auto it = gameData.entities.entities.begin(); it != gameData.entities.entities.end();)
 	{
-		gameData.player.GetPosition(),
-		rng
-	};
-	for (auto& e : gameData.entities.entities)
-	{
-		e.second->update(deltaTime, updateData);
-		e.second->physics.ApplyGravity();
-		e.second->physics.UpdateForces(deltaTime);
-		e.second->physics.ResolveConstraints(gameData.foregroundMap);
-		e.second->physics.UpdateFinal();
+		EntityUpdateData updateData
+		{
+			gameData.player.GetPosition(),
+			rng,
+			gameData.entities,
+			it->first
+		};
+
+		bool shouldKill = false;
+		if (!it->second->update(deltaTime, updateData))
+		{
+			shouldKill = true;
+		}
+		if (shouldKill)
+		{
+			it = gameData.entities.entities.erase(it);
+
+		}
+		else
+		{
+			updateEntityPhysics(*it->second);
+
+			++it;
+		}
 
 	}
 	
@@ -136,6 +169,11 @@ bool updateGame()
 			auto b = gameData.foregroundMap.getBlockSafe(blockX, blockY);
 			if (b)
 			{
+				if (b->type)
+				{
+					spawnDroppedItem({ (float)blockX + 0.5f,(float)blockY + 0.5f }, b->type);
+				}
+
 				*b = {};
 			}
 		}
@@ -299,10 +337,10 @@ bool updateGame()
 	}
 
 	//test player
-	Transform2D playerSprite = gameData.player.transform;
+	Transform2D playerSprite = gameData.player.physics.transform;
 	playerSprite.w = 1;
 	playerSprite.h = 2;
-	playerSprite.pos.y -= (playerSprite.h - gameData.player.transform.h) / 2;
+	playerSprite.pos.y -= (playerSprite.h - gameData.player.physics.transform.h) / 2;
 	DrawTexturePro(
 		assetManager.player,
 		{ 0,0,(float)assetManager.player.width, (float)assetManager.player.height },
@@ -311,7 +349,7 @@ bool updateGame()
 		0.0f,
 		WHITE //tint
 	);
-	DrawRectangleLinesEx(gameData.player.transform.getAABB(), 0.1, { 20,101,250,120 });
+	DrawRectangleLinesEx(gameData.player.physics.transform.getAABB(), 0.1, { 20,101,250,120 });
 
 	EndMode2D();
 	DrawFPS(10, 10);

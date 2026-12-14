@@ -4,6 +4,7 @@
 #include "physics.h"
 #include <entities/slime.h>
 #include "entityIdHolder.h"
+#include "player.h"
 
 
 struct GameData
@@ -23,7 +24,7 @@ struct GameData
 
 	char saveName[100] = {};
 
-	PhysicalEntity player;
+	Player player;
 	EntityHolder entities;
 
 };
