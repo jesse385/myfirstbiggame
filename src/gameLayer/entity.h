@@ -1,0 +1,42 @@
+#pragma once
+#include "physics.h"
+#include <random>
+#include <unordered_map>
+
+
+struct AssetManager;
+
+enum EntityType
+{
+	EntityType_Player = 0,
+	EntityType_Slime,
+
+};
+
+struct EntityUpdateData
+{
+	Vector2 playerPosition = {};
+	std::ranlux24_base& rng;
+};
+
+struct Entity
+{
+	PhysicalEntity physics;
+	Vector2& GetPosition()
+	{
+		return physics.transform.pos;
+	}
+
+	void teleport(Vector2 position)
+	{
+		physics.Teleport(position);
+	}
+
+	virtual void render(AssetManager& assetManager) = 0;
+
+	virtual void update(float deltaTime, EntityUpdateData entityUpdateData) = 0;
+
+	virtual int getEntityType() = 0;
+
+	virtual ~Entity() = default;
+};

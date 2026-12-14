@@ -3,6 +3,7 @@
 #include "structure.h"
 #include "physics.h"
 #include <entities/slime.h>
+#include "entityIdHolder.h"
 
 
 struct GameData
@@ -23,7 +24,8 @@ struct GameData
 	char saveName[100] = {};
 
 	PhysicalEntity player;
-	Slime slime;
+	EntityHolder entities;
 
 };
 inline GameData gameData;
+
