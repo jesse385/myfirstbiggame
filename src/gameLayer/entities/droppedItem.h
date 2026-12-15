@@ -25,4 +25,6 @@ struct DroppedItem : public Entity
 
 	int getEntityType() override { return EntityType_Slime; }
 
+	float getMaxLife() { return 1.f; };
+
 };

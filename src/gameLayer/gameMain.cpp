@@ -117,12 +117,13 @@ bool updateGame()
 		};
 
 		bool shouldKill = false;
-		if (!it->second->update(deltaTime, updateData))
+		if (!it->second->update(deltaTime, updateData) || it->second->life <= 0)
 		{
 			shouldKill = true;
 		}
 		if (shouldKill)
 		{
+			//erase returns next valid iterator
 			it = gameData.entities.entities.erase(it);
 
 		}
@@ -134,6 +135,7 @@ bool updateGame()
 		}
 
 	}
+	
 	
 
 #pragma endregion
@@ -362,6 +364,21 @@ bool updateGame()
 		ImGui::SliderFloat("Zoom", &gameData.camera.zoom, 5.0f, 50.0f);
 		ImGui::SliderFloat("Move Speed", &gameData.cameraSpeed, 7.0f, 100.0f);
 		
+		//test if we can hurt slime
+		if (ImGui::Button("Hurt a slime"))
+		{
+			for (auto& e : gameData.entities.entities)
+			{
+				if (e.second->getEntityType() == EntityType_Slime)
+				{
+					e.second->life -= 3;
+					break;
+				}
+
+			}
+
+		}
+
 		if (ImGui::Button("Spawn Slime"))
 		{
 			spawnSlime({ 18,60 });
