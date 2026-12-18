@@ -9,9 +9,16 @@ void DroppedItem::render(AssetManager& assetManager)
 
 	auto aabb = getRectangleForEntity(physics.transform, 1, 1);
 
+	if (isBlock)
+	{
+		Rectangle src = getTextureAtlas(itemType, 4, 32, 32);
+		DrawTexturePro(assetManager.textures, src, aabb, { 0,0 }, 0.0f, WHITE);
+		return;
+	}
+
 	DrawTexturePro(
-		assetManager.textures,
-		getTextureAtlas(itemType, 4, 32, 32),
+		assetManager.items,
+		getTextureAtlas(itemType, 0, 32, 32),
 		aabb,
 		{ 0,0 },
 		0.0f,

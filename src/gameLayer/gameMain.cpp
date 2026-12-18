@@ -20,12 +20,13 @@ void spawnSlime(Vector2 position)
 }
 
 //helper function droppeditems
-void spawnDroppedItem(Vector2 position, int type)
+void spawnDroppedItem(Vector2 position, int type, bool isBlock = true)
 {
 	
 	DroppedItem droppedItem;
 	droppedItem.teleport(position);
 	droppedItem.itemType = type;
+	droppedItem.isBlock = isBlock;
 	auto id = gameData.entities.idHolder.getEntityIdAndIncrement();
 	gameData.entities.entities[id] = (std::make_unique<DroppedItem>(droppedItem));
 }
@@ -124,7 +125,13 @@ bool updateGame()
 		if (shouldKill)
 		{
 			//erase returns next valid iterator
+			if (it->second->getEntityType() == EntityType_Slime)
+			{
+				Vector2 dropPos = it->second->GetPosition();
+				spawnDroppedItem(dropPos, DroppedItem::Slime, false);
+			}
 			it = gameData.entities.entities.erase(it);
+			
 
 		}
 		else
@@ -166,20 +173,39 @@ bool updateGame()
 	}
 	if (!showImgui)
 	{
-		if (IsMouseButtonDown(MOUSE_BUTTON_LEFT))
+		bool clickedSlime = false;
+		if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
+		{
+
+			for (auto& [id, e] : gameData.entities.entities)
+			{
+				if (!e) continue;
+				if (e->getEntityType() == !EntityType_Slime)continue;
+				Rectangle bounds = e->physics.transform.getAABB();
+				if (CheckCollisionPointRec(worldPos, bounds))
+				{
+					e->life -= 3.0f;
+					clickedSlime = true;
+					break;
+				}
+
+			}
+		
+		}
+		if (IsMouseButtonDown(MOUSE_BUTTON_LEFT) && !clickedSlime)
 		{
 			auto b = gameData.foregroundMap.getBlockSafe(blockX, blockY);
 			if (b)
 			{
 				if (b->type)
 				{
-					spawnDroppedItem({ (float)blockX + 0.5f,(float)blockY + 0.5f }, b->type);
+					spawnDroppedItem({ (float)blockX + 0.5f, (float)blockY + 0.5f }, b->type);
 				}
-
 				*b = {};
 			}
+
 		}
-		if (IsMouseButtonDown(MOUSE_BUTTON_RIGHT))
+		if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT))
 		{
 			auto b = gameData.foregroundMap.getBlockSafe(blockX, blockY);
 			if (b)

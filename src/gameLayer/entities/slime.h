@@ -5,6 +5,7 @@
 #include <random>
 #include <entityAnimation.h>
 #include <entity.h>
+#include "droppedItem.h"
 
 struct AssetManager;
 
@@ -31,6 +32,8 @@ struct Slime : Entity
 	int getEntityType() override { return EntityType_Slime; }
 
 	float getMaxLife() { return 10; };
+
+	void dropSime(float life, AssetManager& assetManager);
 
 	enum
 	{

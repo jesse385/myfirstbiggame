@@ -2,6 +2,8 @@
 #include <assetManager.h>
 #include "helpers.h"
 #include <randomStuff.h>
+#include "droppedItem.h"
+
 
 void Slime::render(AssetManager& assetManager)
 {
@@ -102,4 +104,22 @@ bool Slime::update(float deltaTime, EntityUpdateData entityUpdateData)
 	animation.update(deltaTime, 0.08, 7);
 
 	return true;
+}
+
+void Slime::dropSime(float life, AssetManager& assetManager)
+{
+	if (life <= 0)
+	{
+		auto aabb = getRectangleForEntity(physics.transform, 1, 1);
+		auto slime = DroppedItem::Slime;
+
+		DrawTexturePro(
+			assetManager.items,
+			getTextureAtlas(slime, 0, 32, 32),
+			aabb,
+			{ 0,0 },
+			0.0f,
+			WHITE
+		);
+	}
 }

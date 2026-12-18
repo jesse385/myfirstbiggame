@@ -10,4 +10,5 @@ void AssetManager::loadAll()
 	player = LoadTexture(RESOURCES_PATH "player.png");
 	backgroundForest = LoadTexture(RESOURCES_PATH "forestBG.png");
 	slime = LoadTexture(RESOURCES_PATH "slime.png");
+	items = LoadTexture(RESOURCES_PATH "items.png");
 }

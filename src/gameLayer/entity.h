@@ -25,7 +25,11 @@ struct EntityUpdateData
 struct Entity
 {
 	PhysicalEntity physics;
-	float life = 1;
+	float life = 1.0f;
+	bool isHit = false;
+	float isRedTimer = 0.0f;
+
+	static constexpr float hitFlashDuration = 0.15f;
 
 	Vector2& GetPosition()
 	{
@@ -45,6 +49,31 @@ struct Entity
 
 	virtual float getMaxLife() = 0;
 
+	
+	void ApplyDamage(float amount)
+	{
+
+		life -= amount;
+		isHit = true;
+		isRedTimer = hitFlashDuration;
+	}
+
+	void UpdateHitFlash(float deltaTime)
+	{
+		if (!isHit)return;
+		isRedTimer -= deltaTime;
+		if (isRedTimer <= 0.0f)
+		{
+			isRedTimer = 0.0f;
+			isHit = false;
+		}
+	}
+
+	Color GetFlashTint() const
+	{
+		return isHit ? RED : WHITE;
+	}
+	
 	virtual ~Entity() = default;
 };
 
