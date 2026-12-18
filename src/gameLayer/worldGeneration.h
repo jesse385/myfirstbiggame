@@ -8,7 +8,7 @@
 
 
 void GenerateWorld(int width, int height, int seed);
-void GenerateTrees(int width, int height);
+void GenerateTrees(int width, int height, std::ranlux24_base& rng);
 void GenerateStone(int width, int height, std::ranlux24_base& rng, int startStoneHeight, std::vector<int>& stoneHeights, int stoneType, int backStoneType);
 void GenerateDirt(int width, int height, std::vector<float> noise, const std::vector<int>& stoneHeights, int dirtType, int backDirtType, int grassType, int stoneType, int backStoneType);
 std::vector<float> GenerateDirtNoise(int width, int seed);

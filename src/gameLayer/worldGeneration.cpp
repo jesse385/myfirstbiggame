@@ -29,12 +29,12 @@ void GenerateWorld(int width, int height, int seed)
 	GenerateCaves(width, height, caveNoise);
 	GeneratePerlinWorms(width, height, rng);
 	GenerateOres(width, height, rng, stoneHeights);
-	GenerateTrees(width, height);
+	GenerateTrees(width, height, rng);
 
 
 }
 
-void GenerateTrees(int width, int height)
+void GenerateTrees(int width, int height, std::ranlux24_base& rng)
 {
 	for (int y = 1; y < height + 1; y++)
 		for (int x = 0; x < width; x++)
@@ -45,7 +45,7 @@ void GenerateTrees(int width, int height)
 				auto* above = gameData.foregroundMap.getBlockSafe(x, y - 1);
 				if (above && above->type == Block::air)
 				{
-					if (GetRandomValue(1, 100) <= 10)
+					if (getRandomFloat(rng, 1, 100) <= 10)
 					{
 						int treeHeight = GetRandomValue(4, 7);
 						for (int h = 0; h < treeHeight; h++)
