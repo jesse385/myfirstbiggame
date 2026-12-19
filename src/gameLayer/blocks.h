@@ -133,6 +133,9 @@ struct Block
 	}
 };
 
+//bool isCollidable(int type) {return ...;}
+
+
 
 struct Tree
 {

@@ -9,6 +9,9 @@
 #include "worldGeneration.h"
 #include "gameData.h"
 #include "entities/droppedItem.h"
+#include "entities/items.h"
+#include "settings.h"
+#include "audio.h"
 
 //helper function
 void spawnSlime(Vector2 position)
@@ -43,6 +46,7 @@ int worldHeight = 300;
 bool initGame()
 {
 	
+	Audio::init();
 	assetManager.loadAll();
 	GenerateWorld(worldWidth, worldHeight, 5555);
 
@@ -63,6 +67,7 @@ bool initGame()
 
 bool updateGame()
 {
+	Audio::update();
 	float deltaTime = GetFrameTime();
 	if (deltaTime < 0.0f) { deltaTime = 0.0f; }
 	if (deltaTime > 1.f / 5) { deltaTime = 1 / 5.f; }
@@ -104,6 +109,26 @@ bool updateGame()
 	updateEntityPhysics(gameData.player);
 	
 	gameData.camera.target = gameData.player.GetPosition();
+	Vector2 playerPos = gameData.player.GetPosition();
+	//clamp camera
+	{
+		float zoom = gameData.camera.zoom;
+		float screenWidth = GetScreenWidth();
+		float screenHeight = GetScreenHeight();
+
+		float halfViewWidth = (screenWidth * 0.5f / zoom);
+		float halfViewHeight = (screenHeight * 0.5f / zoom);
+		
+		float minX = halfViewWidth;
+		float maxX = gameData.foregroundMap.w - halfViewWidth;
+		float minY = halfViewHeight;
+		float maxY = gameData.foregroundMap.h - halfViewHeight;
+
+		gameData.camera.target.x = Clamp(gameData.camera.target.x, minX, maxX);
+		gameData.camera.target.y = Clamp(gameData.camera.target.y, minY, maxY);
+
+
+	}
 
 	//update entities
 	std::ranlux24_base rng(std::random_device{}());
@@ -128,7 +153,7 @@ bool updateGame()
 			if (it->second->getEntityType() == EntityType_Slime)
 			{
 				Vector2 dropPos = it->second->GetPosition();
-				spawnDroppedItem(dropPos, DroppedItem::Slime, false);
+				spawnDroppedItem(dropPos, Item::Slime, false);
 			}
 			it = gameData.entities.entities.erase(it);
 			
@@ -171,10 +196,15 @@ bool updateGame()
 		}
 
 	}
+
+	//Player Mouse input
+	const float maxReach = 20.0f;
+	float distSq = Vector2DistanceSqr(playerPos, worldPos);
+	bool inReach = distSq <= (maxReach * maxReach);
 	if (!showImgui)
 	{
 		bool clickedSlime = false;
-		if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
+		if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && inReach)
 		{
 
 			for (auto& [id, e] : gameData.entities.entities)
@@ -192,7 +222,7 @@ bool updateGame()
 			}
 		
 		}
-		if (IsMouseButtonDown(MOUSE_BUTTON_LEFT) && !clickedSlime)
+		if (IsMouseButtonDown(MOUSE_BUTTON_LEFT) && !clickedSlime && inReach)
 		{
 			auto b = gameData.foregroundMap.getBlockSafe(blockX, blockY);
 			if (b)
@@ -444,6 +474,28 @@ bool updateGame()
 				gameData.copyStructure.w, gameData.copyStructure.h,
 				path.c_str());
 		}
+
+		ImGui::Separator();
+
+
+		ImGui::SliderFloat("master volume", &getSettings().masterVolume, 0, 1);
+		ImGui::SliderFloat("sound volume", &getSettings().soundsVolume, 0, 1);
+
+		if (ImGui::Button("Play sound"))
+		{
+			Audio::playSound(Audio::placeBlock);
+		}
+
+		if (ImGui::Button("Play music Forest"))
+		{
+			Audio::playMusic(Audio::musicForest);
+		}
+
+		if (ImGui::Button("Play music desert"))
+		{
+			Audio::playMusic(Audio::musicDesert);
+		}
+
 
 		ImGui::Separator();
 

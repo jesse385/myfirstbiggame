@@ -1,10 +1,18 @@
 #pragma once
+#include "blocks.h"
+#include <raylib.h>
 
-struct Items
+struct AssetManager;
+
+bool isItem(int type);
+bool isBlock(int type);
+
+struct Item
 {
+
 	enum
 	{
-		Pickaxe_wood = 0,
+		Pickaxe_wood = Block::BLOCKS_COUNT,
 		Axe_wood,
 		Hammer_wood,
 		Pickaxe_stone,
@@ -58,9 +66,20 @@ struct Items
 		Helmet_BlueRuby,
 		Boots_BlueRuby,
 
-
-
 	};
-	std_uint16_t type = 0;
+	int type = 0;
+	int count = 1;
 
+	bool isItem()
+	{
+		return ::isItem(type);
+	}
+	bool isBlock()
+	{
+		return ::isBlock(type);
+	}
 };
+
+
+Texture getTextureForItemType(int itemType, AssetManager& assetManager);
+Rectangle getTextureCoordinatesForItemType(int itemType);

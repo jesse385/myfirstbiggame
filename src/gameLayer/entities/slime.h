@@ -33,7 +33,6 @@ struct Slime : Entity
 
 	float getMaxLife() { return 10; };
 
-	void dropSime(float life, AssetManager& assetManager);
 
 	enum
 	{
