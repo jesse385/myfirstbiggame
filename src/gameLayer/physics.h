@@ -101,6 +101,18 @@ struct PhysicalEntity
 	bool rightTouch = 0;
 	bool isGrounded() const { return downTouch; }
 
+	void PlayerJump(float jumpForce, float playerPosY, float playerHeight, int worldHeight) {
+		float bottomEdge = static_cast<float>(worldHeight) - playerHeight;
+		bool nearWorldFloor = (playerPosY >= bottomEdge - 0.5f) && (playerPosY <= static_cast<float>(worldHeight));
+
+		
+		if (downTouch || nearWorldFloor) {
+			velocity.y = -jumpForce;
+			downTouch = false;
+			
+		}
+	}
+
 	void Jump(float jumpForce) {
 		if (downTouch) {
 			velocity.y = -jumpForce;

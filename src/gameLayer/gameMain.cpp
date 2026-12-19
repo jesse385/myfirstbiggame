@@ -91,7 +91,7 @@ bool updateGame()
 	if (IsKeyDown(KEY_D)) { gameData.player.physics.transform.pos.x += gameData.cameraSpeed * GetFrameTime(); }
 	if (IsKeyDown(KEY_W)) { gameData.player.physics.transform.pos.y -= gameData.cameraSpeed * GetFrameTime(); }
 	//if (IsKeyDown(KEY_S)) { gameData.player.transform.pos.y += gameData.cameraSpeed * GetFrameTime(); }
-	if (IsKeyPressed(KEY_SPACE)) { gameData.player.physics.Jump(12.0f); }
+	if (IsKeyPressed(KEY_SPACE)) { gameData.player.physics.PlayerJump(12.0f,gameData.player.GetPosition().y, gameData.player.physics.transform.h, worldHeight); }
 
 #pragma endregion
 
