@@ -28,6 +28,7 @@ set(BUILD_SHARED_LIBS OFF CACHE BOOL "Build Raylib as static libraries" FORCE)
 add_subdirectory(thirdparty/raylib-6.2)
 add_subdirectory(thirdparty/imgui-docking)
 add_subdirectory(thirdparty/rlImgui)
+add_subdirectory(thirdparty/json-3.12.0)
 
 # MY_SOURCES is defined to be a list of all the source files for my game 
 # DON'T ADD THE SOURCES BY HAND, they are already added with this macro
@@ -98,6 +99,6 @@ target_include_directories("${CMAKE_PROJECT_NAME}" PRIVATE
 )
 
 # Link raylib library statically, here we would add other libraries
-target_link_libraries("${CMAKE_PROJECT_NAME}" PRIVATE raylib_static imgui rlImgui)
+target_link_libraries("${CMAKE_PROJECT_NAME}" PRIVATE raylib_static imgui rlImgui nlohmann_json)
 
 

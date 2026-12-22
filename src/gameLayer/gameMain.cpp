@@ -12,6 +12,7 @@
 #include "entities/items.h"
 #include "settings.h"
 #include "audio.h"
+#include "save.h"
 
 //helper function
 void spawnSlime(Vector2 position)
@@ -48,6 +49,7 @@ bool initGame()
 	
 	Audio::init();
 	assetManager.loadAll();
+	loadSettings();
 	GenerateWorld(worldWidth, worldHeight, 5555);
 
 
@@ -68,6 +70,8 @@ bool initGame()
 bool updateGame()
 {
 	Audio::update();
+	updateSettings();
+
 	float deltaTime = GetFrameTime();
 	if (deltaTime < 0.0f) { deltaTime = 0.0f; }
 	if (deltaTime > 1.f / 5) { deltaTime = 1 / 5.f; }
@@ -230,6 +234,8 @@ bool updateGame()
 				if (b->type)
 				{
 					spawnDroppedItem({ (float)blockX + 0.5f, (float)blockY + 0.5f }, b->type);
+					//Audio::playSound(Audio::breakBlock);
+
 				}
 				*b = {};
 			}
@@ -420,6 +426,8 @@ bool updateGame()
 		ImGui::SliderFloat("Zoom", &gameData.camera.zoom, 5.0f, 50.0f);
 		ImGui::SliderFloat("Move Speed", &gameData.cameraSpeed, 7.0f, 100.0f);
 		
+	
+
 		//test if we can hurt slime
 		if (ImGui::Button("Hurt a slime"))
 		{
@@ -480,6 +488,18 @@ bool updateGame()
 
 		ImGui::SliderFloat("master volume", &getSettings().masterVolume, 0, 1);
 		ImGui::SliderFloat("sound volume", &getSettings().soundsVolume, 0, 1);
+		ImGui::SliderFloat("music volume", &getSettings().musicVolume, 0, 1);
+
+		if (ImGui::Button("Save settings"))
+		{
+			saveSettings();
+		}
+
+		if (ImGui::Button("Load settings"))
+		{
+			loadSettings();
+
+		}
 
 		if (ImGui::Button("Play sound"))
 		{
