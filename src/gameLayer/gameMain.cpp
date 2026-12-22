@@ -250,6 +250,9 @@ bool updateGame()
 			}
 		}
 	}
+
+
+	gameData.background.draw(deltaTime, assetManager, gameData.camera, { (float)gameData.foregroundMap.w, (float)gameData.foregroundMap.h });
 	BeginMode2D(gameData.camera);
 
 	//set screen boundaries to cull Draw

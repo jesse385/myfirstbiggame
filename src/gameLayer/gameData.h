@@ -5,6 +5,7 @@
 #include <entities/slime.h>
 #include "entityIdHolder.h"
 #include "player.h"
+#include <drawBackground.h>
 
 
 struct GameData
@@ -14,6 +15,8 @@ struct GameData
 	GameMap<Tree> treeMap;
 	Camera2D camera;
 	float cameraSpeed = 7.0f;
+
+	DrawBackground background;
 
 	int creativeSelectedBlock = Block::dirt;
 
