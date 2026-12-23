@@ -491,7 +491,7 @@ bool updateGame()
 	{
 		ImGui::Begin("Camera Controls");
 		ImGui::SliderFloat("Zoom", &gameData.camera.zoom, 5.0f, 60.0f);
-		ImGui::SliderFloat("Move Speed", &gameData.cameraSpeed, 7.0f, 100.0f);
+		ImGui::SliderFloat("Move Speed", &CAMERA_SPEED, 7.0f, 100.0f);
 		
 		ImGui::Checkbox("Creative", &creative);
 		
