@@ -10,7 +10,7 @@ bool isBlock(int type);
 struct Item
 {
 
-	enum
+	enum 
 	{
 		Pickaxe_wood = Block::BLOCKS_COUNT,
 		Axe_wood,
@@ -60,7 +60,7 @@ struct Item
 		Chestplate_gold,
 		Helmet_gold,
 		Boots_gold,
-		SpecialPotion,
+		PartyHat,
 		Glasses,
 		Chestplate_BlueRuby,
 		Helmet_BlueRuby,

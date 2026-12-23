@@ -1,5 +1,6 @@
 #pragma once
 #include <raylib.h>
+#include <unordered_map>
 
 struct AssetManager
 {
@@ -18,11 +19,16 @@ struct AssetManager
 	Texture2D snowBG = {};
 	Texture2D caveBG = {};
 
-	Texture2D playerFeet = {};
-	Texture2D playerBack = {};
-	Texture2D playerFront = {};
-	Texture2D playerHead = {};
+
+	std::unordered_map<int, Texture2D> frontArmor;
+	std::unordered_map<int, Texture2D> backArmor;
+	std::unordered_map<int, Texture2D> feetArmor;
+	std::unordered_map<int, Texture2D> headArmor;
 
 	void loadAll();
 
+	Texture2D getHeadTexture(int item);
+	Texture2D getBackTexture(int item);
+	Texture2D getFeetTexture(int item);
+	Texture2D getFrontTexture(int item);
 };

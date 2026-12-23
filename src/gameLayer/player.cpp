@@ -1,5 +1,5 @@
 #include "player.h"
-#include "assetmanager.h"
+#include "assetManager.h"
 #include <helpers.h>
 
 void Player::render(AssetManager& assetManager)
@@ -21,7 +21,7 @@ void Player::render(AssetManager& assetManager)
 	
 
 	DrawTexturePro(
-		assetManager.playerBack,
+		assetManager.getBackTexture(armorChest),
 		textureUV,
 		aabb,	//dest
 		{ 0,0 }, //origin
@@ -30,7 +30,7 @@ void Player::render(AssetManager& assetManager)
 	);
 
 	DrawTexturePro(
-		assetManager.playerFeet,
+		assetManager.getFeetTexture(armorLegs),
 		textureUV,
 		aabb,	//dest
 		{ 0,0 }, //origin
@@ -39,7 +39,7 @@ void Player::render(AssetManager& assetManager)
 	);
 
 	DrawTexturePro(
-		assetManager.playerHead,
+		assetManager.getHeadTexture(armorHead),
 		textureUV,
 		aabb,	//dest
 		{ 0,0 }, //origin
@@ -48,7 +48,7 @@ void Player::render(AssetManager& assetManager)
 	);
 
 	DrawTexturePro(
-		assetManager.playerFront,
+		assetManager.getFrontTexture(armorChest),
 		textureUV,
 		aabb,	//dest
 		{ 0,0 }, //origin

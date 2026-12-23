@@ -4,6 +4,7 @@
 #include <raylib.h>
 #include <entity.h>
 #include "entityAnimation.h"
+#include "entities/items.h"
 
 struct AssetManager;
 
@@ -30,5 +31,10 @@ struct Player : public Entity
 	bool update(float deltaTime, EntityUpdateData entityUpdateData);
 
 	float getMaxLife() { return 10; };
+
+	int armorHead = Item::PartyHat;
+	int armorChest = Item::Chestplate_gold;
+	int armorLegs = Item::Boots_BlueRuby;
+	int heldItem = Item::Sword_gold;
 
 };
