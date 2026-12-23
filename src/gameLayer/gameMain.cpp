@@ -42,6 +42,7 @@ bool creative = false;
 bool playerTest = false;
 bool isSurvival = true;
 bool entitySurvival = true;
+int currentMusic = -1;
 
 int worldWidth = 800;
 int worldHeight = 300;
@@ -256,13 +257,25 @@ bool updateGame()
 	//background
 	{
 		int backgroundType = DrawBackground::forest;
-		if (gameData.player.GetPosition().x > gameData.foregroundMap.desertStart && gameData.player.GetPosition().x < gameData.foregroundMap.desertEnd)
+		int desiredMusic = Audio::musicForest;
+		const Vector2 playerPos = gameData.player.GetPosition();
+		bool inDesert = playerPos.x > gameData.foregroundMap.desertStart &&
+			playerPos.x < gameData.foregroundMap.desertEnd;
+		if (inDesert)
 		{
 			backgroundType = DrawBackground::desert;
+			desiredMusic = Audio::musicDesert;
 		}
-		if (gameData.player.GetPosition().y > 130)
+		if (playerPos.y > 130)
 		{
 			backgroundType = DrawBackground::cave;
+			desiredMusic = Audio::musicCave;
+		}
+		if (desiredMusic != currentMusic)
+		{
+			Audio::stopAllMusic();
+			Audio::playMusic(desiredMusic);
+			currentMusic = desiredMusic;
 		}
 		gameData.background.setBackground(backgroundType);
 
