@@ -6,6 +6,7 @@ void Player::render(AssetManager& assetManager)
 {
 	auto aabb = physics.transform.getAABB();
 
+	/* old version
 	DrawTexturePro(
 		assetManager.player,
 		{ 0,0,(float)assetManager.player.width, (float)assetManager.player.height },
@@ -13,6 +14,46 @@ void Player::render(AssetManager& assetManager)
 		{ 0,0 },
 		0.0f,
 		WHITE
+	);
+	*/
+
+	auto textureUV = getTextureAtlas(animations.positionX, animations.positionY, 32, 64, animations.movingLeft);
+	
+
+	DrawTexturePro(
+		assetManager.playerBack,
+		textureUV,
+		aabb,	//dest
+		{ 0,0 }, //origin
+		0.0f, //rotation
+		WHITE //tint
+	);
+
+	DrawTexturePro(
+		assetManager.playerFeet,
+		textureUV,
+		aabb,	//dest
+		{ 0,0 }, //origin
+		0.0f, //rotation
+		WHITE //tint
+	);
+
+	DrawTexturePro(
+		assetManager.playerHead,
+		textureUV,
+		aabb,	//dest
+		{ 0,0 }, //origin
+		0.0f, //rotation
+		WHITE //tint
+	);
+
+	DrawTexturePro(
+		assetManager.playerFront,
+		textureUV,
+		aabb,	//dest
+		{ 0,0 }, //origin
+		0.0f, //rotation
+		WHITE //tint
 	);
 
 

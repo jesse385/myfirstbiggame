@@ -40,7 +40,6 @@ AssetManager assetManager;
 bool showImgui = false;
 bool creative = false;
 bool playerTest = false;
-bool isSurvival = true;
 bool entitySurvival = true;
 int currentMusic = -1;
 
@@ -93,19 +92,52 @@ bool updateGame()
 	if (IsKeyDown(KEY_DOWN)) { gameData.camera.target.y += gameData.cameraSpeed * deltaTime; }
 	*/
 	//player
-	int jump = 30;
-	if (IsKeyDown(KEY_A)) { gameData.player.physics.transform.pos.x -= gameData.cameraSpeed * GetFrameTime(); }
-	if (IsKeyDown(KEY_D)) { gameData.player.physics.transform.pos.x += gameData.cameraSpeed * GetFrameTime(); }
-	if (IsKeyDown(KEY_W)) { gameData.player.physics.transform.pos.y -= gameData.cameraSpeed * GetFrameTime(); }
-	if (!isSurvival && IsKeyDown(KEY_S)) { gameData.player.physics.transform.pos.y += gameData.cameraSpeed * GetFrameTime(); }
-	if (IsKeyPressed(KEY_SPACE)) { gameData.player.physics.PlayerJump(12.0f,gameData.player.GetPosition().y, gameData.player.physics.transform.h, worldHeight); }
+	static float CAMERA_SPEED = 10;
+	{
+		bool moving = 0;
+		bool falling = 0;
+		int jump = 30;
+		if (IsKeyDown(KEY_A)) { gameData.player.physics.transform.pos.x -= CAMERA_SPEED * GetFrameTime(); moving = true; gameData.player.animations.movingLeft = true; }
+		if (IsKeyDown(KEY_D)) { gameData.player.physics.transform.pos.x += CAMERA_SPEED * GetFrameTime(); moving = true; gameData.player.animations.movingLeft = false;}
+		if (creative)
+		{
+			if (IsKeyDown(KEY_W)) { gameData.player.physics.transform.pos.y -= CAMERA_SPEED * GetFrameTime(); moving = true; }
+			if (IsKeyDown(KEY_S)) { gameData.player.physics.transform.pos.y += CAMERA_SPEED * GetFrameTime(); moving = true; }
+
+		};
+		if (IsKeyPressed(KEY_SPACE)) { gameData.player.physics.PlayerJump(12.0f, gameData.player.GetPosition().y, gameData.player.physics.transform.h, worldHeight); }
+		if (gameData.player.physics.downTouch)
+		{
+			falling = 0;
+		}
+		else
+		{
+			falling = 1;
+		}
+
+		if (falling)
+		{
+			gameData.player.animations.setAnimation(2);
+		}
+		else if (moving)
+		{
+			gameData.player.animations.setAnimation(1);
+		}
+		else
+		{
+			gameData.player.animations.setAnimation(0);
+		}
+
+		gameData.player.animations.update(deltaTime, 0.08, 7);
+
+	}
 
 #pragma endregion
 
 #pragma region entities
 
 	//lamba update entity function
-	auto updateEntityPhysics = [&](Entity& entity, bool applyGravity)
+	auto updateEntityPhysics = [&](Entity& entity, bool applyGravity = true)
 		{
 			if (applyGravity) { entity.physics.ApplyGravity(); }
 			entity.physics.UpdateForces(deltaTime);
@@ -113,7 +145,7 @@ bool updateGame()
 			entity.physics.UpdateFinal();
 		};
 	//update player physics
-	updateEntityPhysics(gameData.player, isSurvival);
+	updateEntityPhysics(gameData.player, !creative);
 	
 	gameData.camera.target = gameData.player.GetPosition();
 	Vector2 playerPos = gameData.player.GetPosition();
@@ -168,7 +200,7 @@ bool updateGame()
 		}
 		else
 		{
-			updateEntityPhysics(*it->second,entitySurvival);
+			updateEntityPhysics(*it->second, true);
 
 			++it;
 		}
@@ -433,6 +465,7 @@ bool updateGame()
 	}
 
 	//test player
+	/*
 	Transform2D playerSprite = gameData.player.physics.transform;
 	playerSprite.w = 1;
 	playerSprite.h = 2;
@@ -445,6 +478,8 @@ bool updateGame()
 		0.0f,
 		WHITE //tint
 	);
+	*/
+	gameData.player.render(assetManager);
 	DrawRectangleLinesEx(gameData.player.physics.transform.getAABB(), 0.1, { 20,101,250,120 });
 
 	EndMode2D();
@@ -455,18 +490,13 @@ bool updateGame()
 	if(showImgui)
 	{
 		ImGui::Begin("Camera Controls");
-		ImGui::SliderFloat("Zoom", &gameData.camera.zoom, 5.0f, 50.0f);
+		ImGui::SliderFloat("Zoom", &gameData.camera.zoom, 5.0f, 60.0f);
 		ImGui::SliderFloat("Move Speed", &gameData.cameraSpeed, 7.0f, 100.0f);
 		
-		if (ImGui::Button("Creative"))
-		{
-			isSurvival = false;
-		}
+		ImGui::Checkbox("Creative", &creative);
+		
 
-		if (ImGui::Button("Survival"))
-		{
-			isSurvival = true;
-		}
+		
 
 		//test if we can hurt slime
 		if (ImGui::Button("Hurt a slime"))
