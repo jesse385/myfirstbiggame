@@ -17,4 +17,9 @@ void AssetManager::loadAll()
 	snowBG = LoadTexture(RESOURCES_PATH "snowBG.png");
 	caveBG = LoadTexture(RESOURCES_PATH "caveBG.png");
 
+	playerBack = LoadTexture(RESOURCES_PATH "body/player_back.png");
+	playerFeet = LoadTexture(RESOURCES_PATH "body/player_feet.png");
+	playerHead = LoadTexture(RESOURCES_PATH "body/player_head.png");
+	playerFront = LoadTexture(RESOURCES_PATH "body/player_front.png");
+
 }
