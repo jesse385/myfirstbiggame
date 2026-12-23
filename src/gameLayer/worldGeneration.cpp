@@ -1,5 +1,6 @@
 #include "worldGeneration.h"
 #include <FastNoiseSIMD.h>
+#include <saveMap.h>
 
 
 void GenerateWorld(int width, int height, int seed)
@@ -9,6 +10,7 @@ void GenerateWorld(int width, int height, int seed)
 	gameData.treeMap.create(width, height);
 
 	std::ranlux24_base rng(seed);
+
 
 	//terrain generation
 
@@ -365,6 +367,10 @@ void GenerateDesert(int width, int height, std::ranlux24_base rng, std::vector<i
 	int desertEnd = desertStart + 100 + getRandomInt(rng, 0, 100);
 	if (desertEnd > width) { desertEnd = width; }
 
+	//biome transition for background parallax----
+	gameData.foregroundMap.desertStart = desertStart;
+	gameData.foregroundMap.desertEnd = desertEnd;
+	//----------------------------------------------
 	for (int x = desertStart; x < desertEnd; x++)
 	{
 		

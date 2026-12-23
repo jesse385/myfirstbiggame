@@ -40,6 +40,8 @@ AssetManager assetManager;
 bool showImgui = false;
 bool creative = false;
 bool playerTest = false;
+bool isSurvival = true;
+bool entitySurvival = true;
 
 int worldWidth = 800;
 int worldHeight = 300;
@@ -94,7 +96,7 @@ bool updateGame()
 	if (IsKeyDown(KEY_A)) { gameData.player.physics.transform.pos.x -= gameData.cameraSpeed * GetFrameTime(); }
 	if (IsKeyDown(KEY_D)) { gameData.player.physics.transform.pos.x += gameData.cameraSpeed * GetFrameTime(); }
 	if (IsKeyDown(KEY_W)) { gameData.player.physics.transform.pos.y -= gameData.cameraSpeed * GetFrameTime(); }
-	//if (IsKeyDown(KEY_S)) { gameData.player.transform.pos.y += gameData.cameraSpeed * GetFrameTime(); }
+	if (!isSurvival && IsKeyDown(KEY_S)) { gameData.player.physics.transform.pos.y += gameData.cameraSpeed * GetFrameTime(); }
 	if (IsKeyPressed(KEY_SPACE)) { gameData.player.physics.PlayerJump(12.0f,gameData.player.GetPosition().y, gameData.player.physics.transform.h, worldHeight); }
 
 #pragma endregion
@@ -102,7 +104,7 @@ bool updateGame()
 #pragma region entities
 
 	//lamba update entity function
-	auto updateEntityPhysics = [&](Entity& entity, bool applyGravity = true)
+	auto updateEntityPhysics = [&](Entity& entity, bool applyGravity)
 		{
 			if (applyGravity) { entity.physics.ApplyGravity(); }
 			entity.physics.UpdateForces(deltaTime);
@@ -110,7 +112,7 @@ bool updateGame()
 			entity.physics.UpdateFinal();
 		};
 	//update player physics
-	updateEntityPhysics(gameData.player);
+	updateEntityPhysics(gameData.player, isSurvival);
 	
 	gameData.camera.target = gameData.player.GetPosition();
 	Vector2 playerPos = gameData.player.GetPosition();
@@ -165,7 +167,7 @@ bool updateGame()
 		}
 		else
 		{
-			updateEntityPhysics(*it->second);
+			updateEntityPhysics(*it->second,entitySurvival);
 
 			++it;
 		}
@@ -251,8 +253,22 @@ bool updateGame()
 		}
 	}
 
+	//background
+	{
+		int backgroundType = DrawBackground::forest;
+		if (gameData.player.GetPosition().x > gameData.foregroundMap.desertStart && gameData.player.GetPosition().x < gameData.foregroundMap.desertEnd)
+		{
+			backgroundType = DrawBackground::desert;
+		}
+		if (gameData.player.GetPosition().y > 130)
+		{
+			backgroundType = DrawBackground::cave;
+		}
+		gameData.background.setBackground(backgroundType);
 
-	gameData.background.draw(deltaTime, assetManager, gameData.camera, { (float)gameData.foregroundMap.w, (float)gameData.foregroundMap.h });
+		gameData.background.draw(deltaTime, assetManager, gameData.camera, { (float)gameData.foregroundMap.w, (float)gameData.foregroundMap.h });
+
+	}
 	BeginMode2D(gameData.camera);
 
 	//set screen boundaries to cull Draw
@@ -429,7 +445,15 @@ bool updateGame()
 		ImGui::SliderFloat("Zoom", &gameData.camera.zoom, 5.0f, 50.0f);
 		ImGui::SliderFloat("Move Speed", &gameData.cameraSpeed, 7.0f, 100.0f);
 		
-	
+		if (ImGui::Button("Creative"))
+		{
+			isSurvival = false;
+		}
+
+		if (ImGui::Button("Survival"))
+		{
+			isSurvival = true;
+		}
 
 		//test if we can hurt slime
 		if (ImGui::Button("Hurt a slime"))

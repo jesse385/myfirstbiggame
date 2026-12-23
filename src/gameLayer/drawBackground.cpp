@@ -5,10 +5,20 @@
 
 void DrawBackground::draw(float deltaTime, AssetManager& assetManager, Camera2D camera, Vector2 mapSize)
 {
-	auto drawOneBackground = [&](float parallax, float opacity)
+	auto drawOneBackground = [&](int type, float parallax, float opacity)
 		{
 			Texture bg = assetManager.forestBG;
-			//..
+			//choose background to draw
+			switch (type)
+			{
+			case forest: bg = assetManager.forestBG; break;
+			case desert: bg = assetManager.desertBG; break;
+			case snow: bg = assetManager.snowBG; break;
+			case cave: bg = assetManager.caveBG; break;
+
+			}
+
+			//defining screenW/H, scale, aspect ratio
 			int screenW = GetScreenWidth();
 			int screenH = GetScreenHeight();
 
@@ -59,7 +69,34 @@ void DrawBackground::draw(float deltaTime, AssetManager& assetManager, Camera2D 
 
 		};
 
-	drawOneBackground(0.3, 1);
+	drawOneBackground(currentBackgroundType, 0.3, 1);
+	//draw transition on top
+	transitionTime -= deltaTime;
+	if (transitionTime > 0)
+	{
+		float opacity = transitionTime;
+		if (opacity > 1) { opacity = 1; }
+		drawOneBackground(currentTransitionType, 0.3, opacity);
+	}
+
+}
+
+void DrawBackground::setBackground(int background)
+{
+
+	if (background != currentBackgroundType)
+	{
+		if (transitionTime <= 0)
+		{
+			transitionTime = 1;
+			currentTransitionType = currentBackgroundType;
+			currentBackgroundType = background;
+		}
+		else
+		{
+			//wait for previous transition to finish first
+		}
+	}
 
 }
 
