@@ -4,7 +4,7 @@ Rectangle getTextureAtlas(int x, int y, int cellSizePixelsX, int cellSizePixelsY
 {
 	float sizeX = cellSizePixelsX;
 	if (flipX) { sizeX *= -1; }
-	return Rectangle{ (float)x * cellSizePixelsX, (float)y * cellSizePixelsY, (float)sizeX, (float)cellSizePixelsY };
+	return shrinkUV(Rectangle{ (float)x * cellSizePixelsX, (float)y * cellSizePixelsY, (float)sizeX, (float)cellSizePixelsY });
 
 }
 
@@ -23,4 +23,15 @@ Rectangle flipTextureAtlasX(Rectangle r)
 {
 	r.width = -r.width;
 	return r;
+}
+
+Rectangle shrinkUV(Rectangle in) //fix texture atlas glitch
+{
+	float shrink = 0.1;
+	in.width -= shrink;
+	in.height -= shrink;
+	in.x += shrink / 2.f;
+	in.y += shrink / 2.f;
+
+	return in;
 }
