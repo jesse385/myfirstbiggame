@@ -11,6 +11,3 @@ Rectangle flipTextureAtlasX(Rectangle r);
 
 Rectangle shrinkUV(Rectangle in);
 
-struct AssetManager;
-struct GameData;
-void setPlayerHeartUIAnimation(AssetManager& assetManager, GameData& gameData);

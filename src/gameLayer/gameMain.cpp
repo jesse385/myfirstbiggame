@@ -14,6 +14,7 @@
 #include "audio.h"
 #include "save.h"
 #include "saveMap.h"
+#include "ui.h"
 
 //helper function
 void spawnSlime(Vector2 position)
