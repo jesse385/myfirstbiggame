@@ -18,6 +18,9 @@ struct GameMap
 	int desertStart = 0;
 	int desertEnd = 0;
 
+	//if this is true, the world was modified
+	bool shouldSave = 0;
+
 };
 
 template <typename T>

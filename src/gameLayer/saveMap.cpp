@@ -250,13 +250,13 @@ void saveWorld(WorldMaps& maps, EntityHolder& entities, Player& player)
 	std::error_code errorCode;
 	std::filesystem::create_directory(RESOURCES_PATH"../saves/", errorCode);
 
-	saveBlockDataToFile(maps.foregroundMap.mapData, maps.foregroundMap.w, maps.foregroundMap.h, RESOURCES_PATH "../saves/foreground.bin");
-	saveBlockDataToFile(maps.backgroundMap.mapData, maps.backgroundMap.w, maps.backgroundMap.h, RESOURCES_PATH "../saves/background.bin");
-	saveTreeDataToFile(maps.treeMap.mapData, maps.treeMap.w, maps.treeMap.h, RESOURCES_PATH "../saves/trees.bin");
+	saveBlockDataToFile(maps.foregroundMap.mapData, maps.foregroundMap.w, maps.foregroundMap.h, RESOURCES_PATH "../saves/foreground.bin.tmp");
+	saveBlockDataToFile(maps.backgroundMap.mapData, maps.backgroundMap.w, maps.backgroundMap.h, RESOURCES_PATH "../saves/background.bin.tmp");
+	saveTreeDataToFile(maps.treeMap.mapData, maps.treeMap.w, maps.treeMap.h, RESOURCES_PATH "../saves/trees.bin.tmp");
 
 	//id holder
 	{
-		std::ofstream f(RESOURCES_PATH "../saves/idHolder.txt");
+		std::ofstream f(RESOURCES_PATH "../saves/idHolder.txt.tmp");
 		f << entities.idHolder.idCounter;
 		f.close();
 	}
@@ -264,7 +264,7 @@ void saveWorld(WorldMaps& maps, EntityHolder& entities, Player& player)
 	//player
 	{
 		Json j = player.formatToJson();
-		std::ofstream f(RESOURCES_PATH "../saves/player.txt");
+		std::ofstream f(RESOURCES_PATH "../saves/player.txt.tmp");
 		f << j.dump(2);
 		f.close();
 	}
@@ -277,11 +277,20 @@ void saveWorld(WorldMaps& maps, EntityHolder& entities, Player& player)
 			j[std::to_string(e.first)] = e.second->formatToJson();
 		}
 
-		std::ofstream f(RESOURCES_PATH "../saves/entities.txt");
+		std::ofstream f(RESOURCES_PATH "../saves/entities.txt.tmp");
 		f << j.dump(2);
 		f.close();
 	}
+
+	//rename temp files 
+	std::filesystem::rename(RESOURCES_PATH "../saves/foreground.bin.tmp", RESOURCES_PATH "../saves/foreground.bin", errorCode);
+	std::filesystem::rename(RESOURCES_PATH "../saves/background.bin.tmp", RESOURCES_PATH "../saves/background.bin", errorCode);
+	std::filesystem::rename(RESOURCES_PATH "../saves/trees.bin.tmp", RESOURCES_PATH "../saves/trees.bin", errorCode);
 	
+	std::filesystem::rename(RESOURCES_PATH "../saves/idHolder.txt.tmp", RESOURCES_PATH "../saves/idHolder.txt", errorCode);
+	std::filesystem::rename(RESOURCES_PATH "../saves/player.txt.tmp", RESOURCES_PATH "../saves/player.txt", errorCode);
+	std::filesystem::rename(RESOURCES_PATH "../saves/entities.txt.tmp", RESOURCES_PATH "../saves/entities.txt", errorCode);
+
 
 }
 
@@ -384,4 +393,53 @@ bool loadWorld(WorldMaps & maps, EntityHolder & entities, Player & player)
 
 
 	return true;
+}
+
+void saveWorldOnly(WorldMaps& maps)
+{
+	std::error_code errorCode;
+	std::filesystem::create_directory(RESOURCES_PATH"../saves/", errorCode);
+
+	saveBlockDataToFile(maps.foregroundMap.mapData, maps.foregroundMap.w, maps.foregroundMap.h, RESOURCES_PATH "../saves/foreground.bin.tmp");
+	saveBlockDataToFile(maps.backgroundMap.mapData, maps.backgroundMap.w, maps.backgroundMap.h, RESOURCES_PATH "../saves/background.bin.tmp");
+	saveTreeDataToFile(maps.treeMap.mapData, maps.treeMap.w, maps.treeMap.h, RESOURCES_PATH "../saves/trees.bin.tmp");
+
+	//rename temp files 
+	std::filesystem::rename(RESOURCES_PATH "../saves/foreground.bin.tmp", RESOURCES_PATH "../saves/foreground.bin", errorCode);
+	std::filesystem::rename(RESOURCES_PATH "../saves/background.bin.tmp", RESOURCES_PATH "../saves/background.bin", errorCode);
+	std::filesystem::rename(RESOURCES_PATH "../saves/trees.bin.tmp", RESOURCES_PATH "../saves/trees.bin", errorCode);
+
+}
+
+void saveEntitiesOnly(EntityHolder& entities, Player & player)
+{
+	std::error_code errorCode;
+	std::filesystem::create_directory(RESOURCES_PATH"../saves/", errorCode);
+
+	//player
+	{
+		Json j = player.formatToJson();
+		std::ofstream f(RESOURCES_PATH "../saves/player.txt.tmp");
+		f << j.dump(2);
+		f.close();
+	}
+
+	//entities
+	{
+		Json j;
+		for (auto& e : entities.entities)
+		{
+			j[std::to_string(e.first)] = e.second->formatToJson();
+		}
+
+		std::ofstream f(RESOURCES_PATH "../saves/entities.txt.tmp");
+		f << j.dump(2);
+		f.close();
+	}
+
+	//rename temp files
+	std::filesystem::rename(RESOURCES_PATH "../saves/idHolder.txt.tmp", RESOURCES_PATH "../saves/idHolder.txt", errorCode);
+	std::filesystem::rename(RESOURCES_PATH "../saves/player.txt.tmp", RESOURCES_PATH "../saves/player.txt", errorCode);
+	std::filesystem::rename(RESOURCES_PATH "../saves/entities.txt.tmp", RESOURCES_PATH "../saves/entities.txt", errorCode);
+
 }

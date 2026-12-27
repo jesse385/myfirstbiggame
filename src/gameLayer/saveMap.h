@@ -32,3 +32,7 @@ struct WorldMaps {
 void saveWorld(WorldMaps& maps, EntityHolder& entities, Player& player);
 
 bool loadWorld(WorldMaps& maps, EntityHolder& entities, Player& player);
+
+void saveWorldOnly(WorldMaps& maps);
+
+void saveEntitiesOnly(EntityHolder& entities, Player& player);
