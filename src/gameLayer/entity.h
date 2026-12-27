@@ -2,6 +2,7 @@
 #include "physics.h"
 #include <random>
 #include <unordered_map>
+#include <nlohmann/json.hpp>
 
 
 struct AssetManager;
@@ -75,5 +76,9 @@ struct Entity
 	}
 	
 	virtual ~Entity() = default;
+
+	using Json = nlohmann::json;
+	virtual Json formatToJson() { return {}; };
+	virtual Json loadFromJson(Json& j) { return true; };
 };
 

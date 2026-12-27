@@ -13,6 +13,7 @@
 #include "settings.h"
 #include "audio.h"
 #include "save.h"
+#include "saveMap.h"
 
 //helper function
 void spawnSlime(Vector2 position)
@@ -34,6 +35,12 @@ void spawnDroppedItem(Vector2 position, int type, bool isBlock = true)
 	auto id = gameData.entities.idHolder.getEntityIdAndIncrement();
 	gameData.entities.entities[id] = (std::make_unique<DroppedItem>(droppedItem));
 }
+
+WorldMaps maps{
+	gameData.foregroundMap,
+	gameData.backgroundMap,
+	gameData.treeMap
+};
 
 AssetManager assetManager;
 
@@ -585,7 +592,20 @@ bool updateGame()
 		{
 			Audio::playMusic(Audio::musicDesert);
 		}
+		
+		ImGui::Separator();
 
+		if (ImGui::Button("Save World"))
+		{
+			saveWorld(maps, gameData.entities, gameData.player);
+		}
+		if (ImGui::Button("Load World"))
+		{
+			if (!loadWorld(maps, gameData.entities, gameData.player))
+			{
+				return false;
+			}
+		}
 
 		ImGui::Separator();
 
