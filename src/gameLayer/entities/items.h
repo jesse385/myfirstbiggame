@@ -66,6 +66,8 @@ struct Item
 		Helmet_BlueRuby,
 		Boots_BlueRuby,
 
+		LAST_ITEM,
+
 	};
 	int type = 0;
 	int count = 1;

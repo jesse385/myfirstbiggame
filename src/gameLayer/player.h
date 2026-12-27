@@ -12,8 +12,7 @@ struct Player : public Entity
 {
 	Player()
 	{
-		physics.transform.w = 0.8f;
-		physics.transform.h = 1.6f;
+		setColliderSize();
 		life = getMaxLife();
 	}
 
@@ -32,9 +31,16 @@ struct Player : public Entity
 
 	float getMaxLife() { return 10; };
 
+	void setColliderSize() {
+		physics.transform.w = 0.9f;
+		physics.transform.h = 1.6f;
+	}
+
 	int armorHead = Item::PartyHat;
 	int armorChest = Item::Chestplate_gold;
 	int armorLegs = Item::Boots_BlueRuby;
 	int heldItem = Item::Sword_gold;
 
+	Json formatToJson();
+	bool loadFromJson(Json& j);
 };

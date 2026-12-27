@@ -10,8 +10,7 @@ struct DroppedItem : public Entity
 {
 	DroppedItem()
 	{
-		physics.transform.w = 0.8f;
-		physics.transform.h = 0.8f;
+		setColliderSize();
 
 	}
 
@@ -29,5 +28,14 @@ struct DroppedItem : public Entity
 	int getEntityType() override { return EntityType_DroppedItem; }
 
 	float getMaxLife() { return 1.f; };
+
+	void setColliderSize() {
+		physics.transform.w = 0.8f;
+		physics.transform.h = 0.8f;
+	}
+
+	Json formatToJson();
+
+	bool loadFromJson(Json& j);
 
 };

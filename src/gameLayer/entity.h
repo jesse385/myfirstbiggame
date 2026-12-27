@@ -50,6 +50,8 @@ struct Entity
 
 	virtual float getMaxLife() = 0;
 
+	virtual void setColliderSize() = 0;
+
 	
 	void ApplyDamage(float amount)
 	{
@@ -78,7 +80,43 @@ struct Entity
 	virtual ~Entity() = default;
 
 	using Json = nlohmann::json;
-	virtual Json formatToJson() { return {}; };
-	virtual Json loadFromJson(Json& j) { return true; };
+	virtual Json formatToJson() = 0;
+	virtual bool loadFromJson(Json& j) = 0;
+	void addCommonEntityStuffToJson(Json& json)
+	{
+		json["physics"] = physics.formatToJson();
+		json["life"] = life;
+		json["entityType"] = getEntityType();
+	}
+
+	bool loadCommonEntityStuffFromJson(Json& json)
+	{
+		if (json.contains("physics"))
+		{
+			auto j = json["physics"];
+			if (j.is_object())
+			{
+				if (!physics.loadFromJson(j))
+				{
+					return false;
+				}
+			}
+			else
+			{
+				return false;
+			}
+		}
+		else
+		{
+			return false;
+		}
+
+		if (json["life"].is_number())
+		{
+			life = json["life"];
+		}
+		return true;
+
+	}
 };
 

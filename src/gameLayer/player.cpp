@@ -118,3 +118,24 @@ bool Player::update(float deltaTime, EntityUpdateData entityUpdateData)
 
 	return true;
 }
+
+Json Player::formatToJson()
+{
+	Json j;
+	addCommonEntityStuffToJson(j);
+
+	//adding more data:
+	//j["key"] = data;
+
+	return j;
+}
+
+bool Player::loadFromJson(Json& j)
+{
+	*this = {};
+	bool rez = loadCommonEntityStuffFromJson(j);
+
+	setColliderSize();
+
+	return rez;
+}

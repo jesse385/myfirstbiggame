@@ -3,12 +3,13 @@
 #include <raymath.h>
 #include <cmath>
 #include <algorithm>
+#include <nlohmann/json.hpp>
 
 //forward declarations
 template <typename T>
 struct GameMap;
 
-
+using Json = nlohmann::json;
 //---- Vector2 Operator Overloads START---------------------
 //dont use if raymath.h is added as it already has overloads
 /*
@@ -100,6 +101,18 @@ struct PhysicalEntity
 	bool leftTouch = 0;
 	bool rightTouch = 0;
 	bool isGrounded() const { return downTouch; }
+
+	Json formatToJson() {
+		Json j;
+		j["posX"] = transform.pos.x;
+		j["posY"] = transform.pos.y;
+		j["velX"] = velocity.x;
+		j["velY"] = velocity.y;
+
+		return j;
+	}
+
+	bool loadFromJson(Json j);
 
 	void PlayerJump(float jumpForce, float playerPosY, float playerHeight, int worldHeight) {
 		float bottomEdge = static_cast<float>(worldHeight) - playerHeight;
@@ -335,3 +348,4 @@ Vector2 PhysicalEntity::PerformCollisionOnOneAxis(GameMap<T>& gameData, Vector2 
 	return pos;
 
 }
+

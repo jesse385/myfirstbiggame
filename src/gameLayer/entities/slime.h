@@ -13,8 +13,7 @@ struct Slime : Entity
 {
 	Slime()
 	{
-		physics.transform.w = 0.8f;
-		physics.transform.h = 0.8f;
+		setColliderSize();
 		life = getMaxLife();
 	}
 
@@ -32,6 +31,12 @@ struct Slime : Entity
 	int getEntityType() override { return EntityType_Slime; }
 
 	float getMaxLife() { return 10; };
+	
+	void setColliderSize()
+	{
+		physics.transform.w = 0.8f;
+		physics.transform.h = 0.8f;
+	}
 
 
 	enum
@@ -44,4 +49,7 @@ struct Slime : Entity
 	float changeStateTimer = 1;
 	float jumpTimer = 5;
 	float moveSpeed = 0; //also represents direction
+
+	Json formatToJson();
+	bool loadFromJson(Json& json);
 };
