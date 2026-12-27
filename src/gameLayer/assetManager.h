@@ -18,6 +18,9 @@ struct AssetManager
 	Texture2D desertBG = {};
 	Texture2D snowBG = {};
 	Texture2D caveBG = {};
+	
+	//player UI stuff
+	Texture2D hearts = {};
 
 
 	std::unordered_map<int, Texture2D> frontArmor;

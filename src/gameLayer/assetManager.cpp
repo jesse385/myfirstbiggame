@@ -18,6 +18,9 @@ void AssetManager::loadAll()
 	snowBG = LoadTexture(RESOURCES_PATH "snowBG.png");
 	caveBG = LoadTexture(RESOURCES_PATH "caveBG.png");
 
+	//player ui stuff
+	hearts = LoadTexture(RESOURCES_PATH "hearts.png");
+
 	//armor textures ---0 is default
 	feetArmor[0] = LoadTexture(RESOURCES_PATH "body/player_feet.png");
 	headArmor[0] = LoadTexture(RESOURCES_PATH "body/player_head.png");
