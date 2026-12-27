@@ -80,6 +80,11 @@ struct Item
 	{
 		return ::isBlock(type);
 	}
+	int makeStackSize()
+	{
+		//if (istool()) return 1;
+		return 99;
+	}
 };
 
 

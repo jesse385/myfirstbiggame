@@ -30,6 +30,8 @@ struct GameData
 	Player player;
 	EntityHolder entities;
 
+	bool insideInventory = false;
+
 };
 inline GameData gameData;
 

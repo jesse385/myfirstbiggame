@@ -37,6 +37,19 @@ void spawnDroppedItem(Vector2 position, int type, bool isBlock = true)
 	gameData.entities.entities[id] = (std::make_unique<DroppedItem>(droppedItem));
 }
 
+Rectangle getInventoryRectangle(float w, float h)
+{
+	Rectangle inventoryRectangle;
+	inventoryRectangle.height = h * 0.30;
+	inventoryRectangle.width = inventoryRectangle.height * 3;
+
+	inventoryRectangle = placeRectangleTopLeftCorner(inventoryRectangle, w);
+
+	inventoryRectangle.x += w * 0.01;
+	inventoryRectangle.y += h * 0.01;
+	return inventoryRectangle;
+}
+
 WorldMaps maps{
 	gameData.foregroundMap,
 	gameData.backgroundMap,
@@ -143,6 +156,13 @@ bool updateGame()
 #pragma endregion
 
 #pragma region entities
+
+	bool insideInventoryMenu = 0;
+	Rectangle inventoryRectangle = getInventoryRectangle(GetScreenWidth(), GetScreenHeight());
+	if (gameData.insideInventory && CheckCollisionPointRec(GetMousePosition(), inventoryRectangle))
+	{
+		insideInventoryMenu = true;
+	}
 
 	//lamba update entity function
 	auto updateEntityPhysics = [&](Entity& entity, bool applyGravity = true)
@@ -251,6 +271,7 @@ bool updateGame()
 	if (!showImgui)
 	{
 		bool clickedSlime = false;
+		if(!insideInventoryMenu)
 		if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && inReach)
 		{
 
@@ -269,6 +290,7 @@ bool updateGame()
 			}
 		
 		}
+		if(!insideInventoryMenu)
 		if (IsMouseButtonDown(MOUSE_BUTTON_LEFT) && !clickedSlime && inReach)
 		{
 			auto b = gameData.foregroundMap.getBlockSafe(blockX, blockY);
@@ -284,6 +306,7 @@ bool updateGame()
 			}
 
 		}
+		if (!insideInventoryMenu)
 		if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT))
 		{
 			auto b = gameData.foregroundMap.getBlockSafe(blockX, blockY);
@@ -291,6 +314,11 @@ bool updateGame()
 			{
 				b->type = gameData.creativeSelectedBlock;
 			}
+		}
+
+		if (IsKeyPressed(KEY_TAB))
+		{
+			gameData.insideInventory = !gameData.insideInventory;
 		}
 	}
 
@@ -399,7 +427,7 @@ bool updateGame()
 		}
 
 	//draw selected blocks
-	if (creative && gameData.creativeSelectedBlock != Block::air)
+	if (!insideInventoryMenu && creative && gameData.creativeSelectedBlock != Block::air)
 	{
 		float size = 1.0f;
 		Rectangle src = getTextureAtlas(gameData.creativeSelectedBlock, 0, 32, 32);
@@ -496,8 +524,77 @@ bool updateGame()
 #pragma region ui
 	//ui- life hearts
 	{
-		setPlayerHeartUIAnimation(assetManager, gameData);
+		float w = GetScreenWidth();
+		float h = GetScreenHeight();
 
+		setPlayerHeartUIAnimation(assetManager, gameData);
+		if (gameData.insideInventory)
+		{
+			Rectangle inventoryRectangle = getInventoryRectangle(w,h);
+
+			//keep inventory from being bigger than screen width
+			//float maxWidth = w * 0.9;
+			//if (inventoryRectangle.width > maxWidth)
+			//{
+			//	float scaleFactor = maxWidth / inventoryRectangle.width;
+			//	inventoryRectangle.height *= scaleFactor;
+			//	inventoryRectangle.width *= scaleFactor;
+			//}
+
+			DrawRectangle(inventoryRectangle.x, inventoryRectangle.y,
+				inventoryRectangle.width,
+				inventoryRectangle.height,
+				{ 100,100,100,100 });
+
+			inventoryRectangle = shrinkRectanglePercentage(inventoryRectangle, 0.01, 0.01);
+			
+			//small boxes
+			Rectangle oneCellRectangle;
+			oneCellRectangle.height = inventoryRectangle.height / 3;
+			oneCellRectangle.width = inventoryRectangle.height / 3;
+			oneCellRectangle.x = inventoryRectangle.x;
+			oneCellRectangle.y = inventoryRectangle.y;
+
+			for (int i = 0; i < 9; i++)
+			for(int j = 0; j < 3; j++)
+			{
+
+				Rectangle r = oneCellRectangle;
+				r.x += i * oneCellRectangle.width;
+				r.y += j * oneCellRectangle.height;
+
+				r = shrinkRectanglePercentage(r, 0.1, 0.1);
+
+				if (CheckCollisionPointRec(GetMousePosition(), r))
+				{
+					DrawTexturePro(
+						assetManager.frame,
+						{ 0,0,(float)assetManager.frame.width, (float)assetManager.frame.height },
+						r,
+						{ 0,0 },
+						0.0f,
+						{ 220,250,220,250 }
+					);
+				}
+				else
+				{
+
+					DrawTexturePro(
+						assetManager.frame,
+						{ 0,0,(float)assetManager.frame.width, (float)assetManager.frame.height },
+						r,
+						{ 0,0 },
+						0.0f,
+						{ 180, 180, 200, 240 }
+						);
+				}
+
+
+			}
+		
+		}
+	
+	
 	}
 
 #pragma endregion
