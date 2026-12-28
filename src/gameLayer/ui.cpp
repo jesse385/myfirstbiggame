@@ -158,3 +158,144 @@ void setPlayerHeartUIAnimation(AssetManager& assetManager, GamePlay& gamePlay)
 
 
 }
+
+void UIEngine::updateAndRender()
+{
+
+	float w = GetScreenWidth();
+	float h = GetScreenHeight();
+
+	Rectangle oneButtonRectangle;
+	oneButtonRectangle.width = w * 0.8f;
+	oneButtonRectangle.height = h / (widgets.size() + 1);
+
+	oneButtonRectangle.height = std::min(oneButtonRectangle.height, oneButtonRectangle.width / 8.f);
+
+	oneButtonRectangle = placeRectangleCenterTop(oneButtonRectangle, w);
+	oneButtonRectangle.y += oneButtonRectangle.height / 2.f;
+
+	int fontSize = (int)(oneButtonRectangle.height * 0.5f);
+
+	for (auto& w : widgets)
+	{
+
+		Rectangle smallerRect = shrinkRectanglePercentage(oneButtonRectangle, 0.01, 0.1);
+		//DrawRectangle(smallerRect.x, smallerRect.y, smallerRect.width, smallerRect.height,
+		//	{ 90,90,110,205 });
+
+		w.isBeingClicked = false;
+		w.isHovered = false;
+		w.isReleased = false;
+
+		if (CheckCollisionPointRec(GetMousePosition(), smallerRect))
+		{
+			w.isHovered = true;
+			if (IsMouseButtonDown(MOUSE_LEFT_BUTTON))
+			{
+				w.isBeingClicked = true;
+			}
+			if (IsMouseButtonReleased(MOUSE_LEFT_BUTTON))
+			{
+				w.isReleased = true;
+			}
+		}
+
+
+		switch (w.type)
+		{
+		case button:
+		{
+			const float clickOffset = 0.05;
+			Color defaultColor = { 90,90,110,205 };
+			Color clickColor = { 120,120,135, 205 };
+			
+			if (w.isBeingClicked)
+			{
+				DrawRectangle(smallerRect.x, smallerRect.y, smallerRect.width, smallerRect.height,
+					clickColor);
+
+			}
+			else
+				if (w.isHovered)
+				{
+					DrawRectangle(smallerRect.x, smallerRect.y, smallerRect.width, smallerRect.height,
+						clickColor);
+
+				}
+				else
+				{
+					DrawRectangle(smallerRect.x, smallerRect.y, smallerRect.width, smallerRect.height,
+						defaultColor);
+
+				}
+			
+			if (w.isBeingClicked)
+			{
+				drawText(smallerRect, w, fontSize, smallerRect.height * clickOffset);
+			}
+			else
+			{
+				drawText(smallerRect,w,fontSize);
+			}
+
+			break;
+		}
+		case title:
+		{
+			drawText(smallerRect,w,fontSize);
+			break;
+		}
+		}
+
+
+		oneButtonRectangle.y += oneButtonRectangle.height;
+
+	}
+	
+	//check if widgets didnt change, if they did we want to ignore all inputs for one frame so user doesn't accidently click unwanted button
+	bool disableInputThisFrame = false;
+	if (widgets.size() != lastFrameWidgets.size())
+	{
+		disableInputThisFrame = true;
+	}
+	else
+	{
+		for (int i = 0; i < widgets.size(); i++)
+		{
+			if (widgets[i].type != lastFrameWidgets[i].type)
+			{
+				disableInputThisFrame = true;
+				break;
+			}
+		}
+	}
+
+	lastFrameWidgets = widgets;
+
+	if (disableInputThisFrame)
+	{
+		for (auto& w : lastFrameWidgets)
+		{
+			w.isHovered = false;
+			w.isReleased = false;
+			w.isBeingClicked = false;
+		}
+	}
+
+	widgets.clear();
+
+}
+
+void UIEngine::drawText(Rectangle smallerRect, const Widget& w, int fontSize, float yOffset)
+{
+	int textWidth = MeasureText(w.text.c_str(), fontSize);
+	int textHeight = fontSize;
+
+	float textX = smallerRect.x + (smallerRect.width - textWidth) / 2.0f;
+	float textY = smallerRect.y + (smallerRect.height - textHeight) / 2.0f;
+
+	Color shadowColor = { 0,0,0,200 };
+	DrawText(w.text.c_str(), textX - fontSize * 0.08, textY + fontSize * 0.08 + yOffset, fontSize, shadowColor);
+
+	DrawText(w.text.c_str(), textX, textY + yOffset, fontSize, WHITE);
+}
