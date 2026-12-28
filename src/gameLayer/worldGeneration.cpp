@@ -1,13 +1,14 @@
 #include "worldGeneration.h"
 #include <FastNoiseSIMD.h>
 #include <saveMap.h>
+#include "gamePlay.h"
 
 
 void GenerateWorld(int width, int height, int seed)
 {
-	gameData.foregroundMap.create(width, height);
-	gameData.backgroundMap.create(width, height);
-	gameData.treeMap.create(width, height);
+	gamePlay.foregroundMap.create(width, height);
+	gamePlay.backgroundMap.create(width, height);
+	gamePlay.treeMap.create(width, height);
 
 	std::ranlux24_base rng(seed);
 
@@ -41,10 +42,10 @@ void GenerateTrees(int width, int height, std::ranlux24_base& rng)
 	for (int y = 1; y < height + 1; y++)
 		for (int x = 0; x < width; x++)
 		{
-			auto* b = gameData.foregroundMap.getBlockSafe(x, y);
+			auto* b = gamePlay.foregroundMap.getBlockSafe(x, y);
 			if (b && b->type == Block::grassBlock)
 			{
-				auto* above = gameData.foregroundMap.getBlockSafe(x, y - 1);
+				auto* above = gamePlay.foregroundMap.getBlockSafe(x, y - 1);
 				if (above && above->type == Block::air)
 				{
 					if (getRandomFloat(rng, 1, 100) <= 10)
@@ -53,8 +54,8 @@ void GenerateTrees(int width, int height, std::ranlux24_base& rng)
 						for (int h = 0; h < treeHeight; h++)
 						{
 							int targetY = (y - 1) - h;
-							auto* treeBlock = gameData.foregroundMap.getBlockSafe(x, targetY);
-							auto* treeVariation = gameData.treeMap.getBlockSafe(x, targetY);
+							auto* treeBlock = gamePlay.foregroundMap.getBlockSafe(x, targetY);
+							auto* treeVariation = gamePlay.treeMap.getBlockSafe(x, targetY);
 							if (!treeBlock || !treeVariation)continue;
 
 							treeBlock->type = Block::woodLog;
@@ -74,7 +75,7 @@ void GenerateTrees(int width, int height, std::ranlux24_base& rng)
 								if (leafOffsetY == -3 && (leafOffsetX == -1 || leafOffsetX == 1))continue;
 								int leafX = x + leafOffsetX;
 								int leafY = topY + leafOffsetY;
-								auto* leafBlock = gameData.foregroundMap.getBlockSafe(leafX, leafY);
+								auto* leafBlock = gamePlay.foregroundMap.getBlockSafe(leafX, leafY);
 								if (leafBlock && leafBlock->type == Block::air)
 								{
 									leafBlock->type = Block::leaves;
@@ -135,8 +136,8 @@ void GenerateStone(int width, int height,std::ranlux24_base& rng, int startStone
 		for (int y = 0; y < height; y++)
 		{
 
-			auto& block = gameData.foregroundMap.getBlocUnsafe(x, y);
-			auto& wall = gameData.backgroundMap.getBlocUnsafe(x, y);
+			auto& block = gamePlay.foregroundMap.getBlocUnsafe(x, y);
+			auto& wall = gamePlay.backgroundMap.getBlocUnsafe(x, y);
 			if (y >= stoneHeight)
 			{
 				block.type = stoneType;
@@ -164,8 +165,8 @@ void GenerateDirt(int width, int height, std::vector<float> noise, const std::ve
 		for (int y = 0; y < height; y++)
 		{
 
-			auto& block = gameData.foregroundMap.getBlocUnsafe(x, y);
-			auto& wall = gameData.backgroundMap.getBlocUnsafe(x, y);
+			auto& block = gamePlay.foregroundMap.getBlocUnsafe(x, y);
+			auto& wall = gamePlay.backgroundMap.getBlocUnsafe(x, y);
 			
 			if (y < surfaceY)
 			{
@@ -275,7 +276,7 @@ void GenerateCaves(int width, int height, const std::vector<float>& caveNoise, f
 		{
 			if (caveNoise[x + y * width] < threshold)
 			{
-				auto& block = gameData.foregroundMap.getBlocUnsafe(x, y);
+				auto& block = gamePlay.foregroundMap.getBlocUnsafe(x, y);
 				block.type = Block::air;
 			}
 
@@ -313,7 +314,7 @@ void GeneratePerlinWorms(int width, int height, std::ranlux24_base& rng)
 						int digX = x + ox;
 						int digY = y + oy;
 
-						auto block = gameData.foregroundMap.getBlockSafe(digX, digY);
+						auto block = gamePlay.foregroundMap.getBlockSafe(digX, digY);
 						if (block)
 						{
 							block->type = Block::air;
@@ -368,8 +369,8 @@ void GenerateDesert(int width, int height, std::ranlux24_base rng, std::vector<i
 	if (desertEnd > width) { desertEnd = width; }
 
 	//biome transition for background parallax----
-	gameData.foregroundMap.desertStart = desertStart;
-	gameData.foregroundMap.desertEnd = desertEnd;
+	gamePlay.foregroundMap.desertStart = desertStart;
+	gamePlay.foregroundMap.desertEnd = desertEnd;
 	//----------------------------------------------
 	for (int x = desertStart; x < desertEnd; x++)
 	{
@@ -393,8 +394,8 @@ void GenerateDesert(int width, int height, std::ranlux24_base rng, std::vector<i
 			bool foundSurface = false;
 			for (int y = 0; y < height; y++)
 			{
-				auto& block = gameData.foregroundMap.getBlocUnsafe(x, y);
-				auto& wall = gameData.backgroundMap.getBlocUnsafe(x, y);
+				auto& block = gamePlay.foregroundMap.getBlocUnsafe(x, y);
+				auto& wall = gamePlay.backgroundMap.getBlocUnsafe(x, y);
 
 
 				if (block.type == Block::air && wall.type == Block::air) continue;
@@ -442,7 +443,7 @@ void GenerateOres(int width, int height, std::ranlux24_base rng, std::vector<int
 		int ironEnd = ironStart + 75;
 		for (int y = 1; y < height - 1; y++)
 		{
-			auto& seedBlock = gameData.foregroundMap.getBlocUnsafe(x, y);
+			auto& seedBlock = gamePlay.foregroundMap.getBlocUnsafe(x, y);
 			if (y > ironStart && y < ironEnd && seedBlock.type == Block::stone)
 			{
 				int ironSpawn = getRandomInt(rng, 1, 100);
@@ -456,7 +457,7 @@ void GenerateOres(int width, int height, std::ranlux24_base rng, std::vector<int
 					{
 						if (getRandomInt(rng, 1, 100) < 50)
 						{
-							auto* neighbor = gameData.foregroundMap.getBlockSafe(x + off[0], y + off[1]);
+							auto* neighbor = gamePlay.foregroundMap.getBlockSafe(x + off[0], y + off[1]);
 							if (neighbor && neighbor->type == Block::stone)
 							{
 								neighbor->type = Block::iron;
@@ -464,7 +465,7 @@ void GenerateOres(int width, int height, std::ranlux24_base rng, std::vector<int
 								for(const auto& off :offSet)
 									if (getRandomInt(rng, 1, 100) < 25)
 									{
-										auto* bigBong = gameData.foregroundMap.getBlockSafe(x + off[0], y + off[1]);
+										auto* bigBong = gamePlay.foregroundMap.getBlockSafe(x + off[0], y + off[1]);
 										if (bigBong && bigBong->type == Block::stone)
 										{
 											bigBong->type = Block::iron;
@@ -494,7 +495,7 @@ void GenerateOres(int width, int height, std::ranlux24_base rng, std::vector<int
 		int copperEnd = copperStart + 63;
 		for (int y = 1; y < height - 1; y++)
 		{
-			auto& seedBlock = gameData.foregroundMap.getBlocUnsafe(x, y);
+			auto& seedBlock = gamePlay.foregroundMap.getBlocUnsafe(x, y);
 			if (y > copperStart && y < copperEnd && seedBlock.type == Block::stone)
 			{
 				int copperSpawn = getRandomInt(rng, 1, 100);
@@ -508,7 +509,7 @@ void GenerateOres(int width, int height, std::ranlux24_base rng, std::vector<int
 					{
 						if (getRandomInt(rng, 1, 100) < 42)
 						{
-							auto* neighbor = gameData.foregroundMap.getBlockSafe(x + off[0], y + off[1]);
+							auto* neighbor = gamePlay.foregroundMap.getBlockSafe(x + off[0], y + off[1]);
 							if (neighbor && neighbor->type == Block::stone)
 							{
 								neighbor->type = Block::copper;
@@ -516,7 +517,7 @@ void GenerateOres(int width, int height, std::ranlux24_base rng, std::vector<int
 								for (const auto& off : offSetC)
 									if (getRandomInt(rng, 1, 100) < 33)
 									{
-										auto* bigBong = gameData.foregroundMap.getBlockSafe(x + off[0], y + off[1]);
+										auto* bigBong = gamePlay.foregroundMap.getBlockSafe(x + off[0], y + off[1]);
 										if (bigBong && bigBong->type == Block::stone)
 										{
 											bigBong->type = Block::copper;
@@ -545,7 +546,7 @@ void GenerateOres(int width, int height, std::ranlux24_base rng, std::vector<int
 		int goldEnd = goldStart + 65;
 		for (int y = 1; y < height - 1; y++)
 		{
-			auto& seedBlock = gameData.foregroundMap.getBlocUnsafe(x, y);
+			auto& seedBlock = gamePlay.foregroundMap.getBlocUnsafe(x, y);
 			if (y > goldStart && y < goldEnd && seedBlock.type == Block::stone)
 			{
 				int copperSpawn = getRandomInt(rng, 1, 100);
@@ -559,7 +560,7 @@ void GenerateOres(int width, int height, std::ranlux24_base rng, std::vector<int
 					{
 						if (getRandomInt(rng, 1, 100) < 19)
 						{
-							auto* neighbor = gameData.foregroundMap.getBlockSafe(x + off[0], y + off[1]);
+							auto* neighbor = gamePlay.foregroundMap.getBlockSafe(x + off[0], y + off[1]);
 							if (neighbor && neighbor->type == Block::stone)
 							{
 								neighbor->type = Block::gold;
@@ -567,7 +568,7 @@ void GenerateOres(int width, int height, std::ranlux24_base rng, std::vector<int
 								for (const auto& off : offSetG)
 									if (getRandomInt(rng, 1, 100) < 55)
 									{
-										auto* bigBong = gameData.foregroundMap.getBlockSafe(x + off[0], y + off[1]);
+										auto* bigBong = gamePlay.foregroundMap.getBlockSafe(x + off[0], y + off[1]);
 										if (bigBong && bigBong->type == Block::stone)
 										{
 											bigBong->type = Block::gold;
@@ -596,7 +597,7 @@ void GenerateOres(int width, int height, std::ranlux24_base rng, std::vector<int
 		int emEnd = emStart + 65;
 		for (int y = 1; y < height - 1; y++)
 		{
-			auto& seedBlock = gameData.foregroundMap.getBlocUnsafe(x, y);
+			auto& seedBlock = gamePlay.foregroundMap.getBlocUnsafe(x, y);
 			if (y > emStart && y < emEnd && seedBlock.type == Block::stone)
 			{
 				int copperSpawn = getRandomInt(rng, 1, 100);
@@ -610,7 +611,7 @@ void GenerateOres(int width, int height, std::ranlux24_base rng, std::vector<int
 					{
 						if (getRandomInt(rng, 1, 100) < 15)
 						{
-							auto* neighbor = gameData.foregroundMap.getBlockSafe(x + off[0], y + off[1]);
+							auto* neighbor = gamePlay.foregroundMap.getBlockSafe(x + off[0], y + off[1]);
 							if (neighbor && neighbor->type == Block::stone)
 							{
 								neighbor->type = Block::rubyBlock;
@@ -618,7 +619,7 @@ void GenerateOres(int width, int height, std::ranlux24_base rng, std::vector<int
 								for (const auto& off : offSetE)
 									if (getRandomInt(rng, 1, 100) < 63)
 									{
-										auto* bigBong = gameData.foregroundMap.getBlockSafe(x + off[0], y + off[1]);
+										auto* bigBong = gamePlay.foregroundMap.getBlockSafe(x + off[0], y + off[1]);
 										if (bigBong && bigBong->type == Block::stone)
 										{
 											bigBong->type = Block::rubyBlock;

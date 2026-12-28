@@ -1,6 +1,6 @@
-#include "gameData.h"
 #include "assetManager.h"
 #include "ui.h"
+#include "gamePlay.h"
 
 
 Rectangle placeRectangleTopRightCorner(Rectangle r, float w)
@@ -92,9 +92,9 @@ Rectangle shrinkRectanglePercentage(Rectangle r, float percentageX, float percen
 }
 
 
-void setPlayerHeartUIAnimation(AssetManager& assetManager, GameData& gameData)
+void setPlayerHeartUIAnimation(AssetManager& assetManager, GamePlay& gamePlay)
 {
-	float heartLife = gameData.player.life;
+	float heartLife = gamePlay.player.life;
 	float w = GetScreenWidth();
 	float h = GetScreenHeight();
 
@@ -115,7 +115,7 @@ void setPlayerHeartUIAnimation(AssetManager& assetManager, GameData& gameData)
 	for (int i = 0; i < 5; i++)
 	{
 		const int heartCount = 5;
-		const float hpPerHeart = gameData.player.getMaxLife() / static_cast<float>(heartCount);
+		const float hpPerHeart = gamePlay.player.getMaxLife() / static_cast<float>(heartCount);
 
 		float heartWidth = static_cast<float>(assetManager.hearts.width) / 3.0f;
 		float heartHeight = static_cast<float>(assetManager.hearts.height);

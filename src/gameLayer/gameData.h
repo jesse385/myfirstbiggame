@@ -7,7 +7,7 @@
 #include "player.h"
 #include <drawBackground.h>
 
-
+/*
 struct GameData
 {
 	GameMap<Block> foregroundMap;
@@ -35,3 +35,4 @@ struct GameData
 };
 inline GameData gameData;
 
+*/

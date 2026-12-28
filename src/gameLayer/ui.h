@@ -4,7 +4,7 @@
 #include <vector>
 
 struct AssetManager;
-struct GameData;
+struct GamePlay;
 
 Rectangle placeRectangleTopRightCorner(Rectangle r, float w);
 Rectangle placeRectangleTopLeftCorner(Rectangle r, float w);
@@ -18,4 +18,4 @@ Rectangle placeRectangleCenterRight(Rectangle r, float w, float h);
 Rectangle enlargeRectanglePixels(Rectangle r, float pixelsX, float pixelsY);
 Rectangle shrinkRectanglePercentage(Rectangle r, float percentageX, float percentageY);
 
-void setPlayerHeartUIAnimation(AssetManager& assetManager, GameData& gameData);
+void setPlayerHeartUIAnimation(AssetManager& assetManager, GamePlay& gamePlay);
